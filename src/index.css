@@ -1,0 +1,148 @@
+/* =====================================================================
+   CASPIAN GLOBAL TRADING — dizayn sistemi (loqodan: navy · okean · səma mavisi)
+   Konsepsiya: Xəzərin gecə suyu + şüşə. Tünd "dərinlik" səhnələri 3D şüşəni göstərir,
+   kataloq və "Niyə biz" açıq "buzlaq" vərəqlərdir — məhsul fotoları ağ fonda olduğu üçün.
+   Motiv: loqonun dairəsi və qanadları (dalğa/sürət xətləri).
+   ===================================================================== */
+:root {
+  --ink-950: #010A12;
+  --ink-900: #03111D;
+  --ink-850: #051A2B;
+  --ink-800: #072338;
+  --ink-700: #0B2F4A;
+  --ink-600: #12405F;
+
+  --navy: #003859;
+  --ocean: #04679E;
+  --sky: #7BC4F1;
+  --sky-hi: #A9DBF8;
+  --foam: #E6F3FC;
+  --snow: #F3F8FB;
+  --mist: #8FA7B8;
+  --steel: #5E7587;
+  --gold: #C9A24A;
+
+  --glacier: #EEF4F8;
+  --glacier-2: #E1EBF2;
+  --paper-ink: #06243A;
+  --paper-muted: #4D6577;
+
+  --line: rgba(123, 196, 241, .14);
+  --line-strong: rgba(123, 196, 241, .3);
+
+  --f-display: "Unbounded Variable", "Unbounded", "Arial Black", system-ui, sans-serif;
+  --f-body: "Geologica Variable", "Geologica", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --hdr: 78px;
+  --radius: 22px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-io: cubic-bezier(.7, 0, .2, 1);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scrollbar-color: var(--ink-600) var(--ink-950); }
+body {
+  background: var(--ink-900);
+  color: var(--snow);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 350;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+::selection { background: var(--sky); color: var(--ink-900); }
+h1, h2, h3, h4 { margin: 0; font-family: var(--f-display); font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; border-radius: 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+main { overflow-x: clip; }
+section { position: relative; }
+
+/* ---------- ortaq elementlər ---------- */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 12px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: var(--sky);
+}
+.eyebrow::before {
+  content: ""; width: 26px; height: 1px; background: currentColor;
+}
+.eyebrow-ink { color: var(--ocean); }
+
+.h-xl { font-size: clamp(44px, 7.4vw, 118px); font-weight: 400; letter-spacing: -0.05em; line-height: .96; }
+.h-lg { font-size: clamp(36px, 5vw, 76px); font-weight: 400; letter-spacing: -0.045em; line-height: 1; white-space: pre-line; }
+.h-md { font-size: clamp(26px, 3vw, 40px); font-weight: 400; }
+.lead { font-size: clamp(16px, 1.25vw, 18.5px); color: var(--mist); max-width: 54ch; }
+.paper .lead { color: var(--paper-muted); }
+
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid transparent;
+  font-family: var(--f-body); font-weight: 500; font-size: 15px; letter-spacing: -0.005em;
+  cursor: pointer; overflow: hidden; isolation: isolate; white-space: nowrap;
+  transition: background-color .4s, color .4s, border-color .4s, opacity .3s;
+}
+.btn svg { transition: transform .5s var(--ease-out); }
+.btn:hover svg { transform: translateX(4px); }
+.btn:disabled { opacity: .55; cursor: progress; }
+.btn-lg { min-height: 58px; padding: 0 30px; font-size: 16px; }
+.btn-sm { min-height: 38px; padding: 0 16px; font-size: 13.5px; }
+.btn-sky { background: var(--sky); color: var(--ink-900); }
+.btn-sky::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--foam);
+  transform: translateY(101%); border-radius: inherit; transition: transform .5s var(--ease-out);
+}
+.btn-sky:hover::before { transform: none; }
+.btn-ghost { border-color: rgba(230, 243, 252, .18); color: var(--snow); background: rgba(230, 243, 252, .03); }
+.btn-ghost:hover { border-color: rgba(230, 243, 252, .55); }
+.btn-ink { background: var(--navy); color: var(--foam); }
+.btn-ink:hover { background: var(--ocean); }
+.btn-line { border-color: rgba(6, 36, 58, .18); color: var(--paper-ink); background: transparent; }
+.btn-line:hover { border-color: var(--paper-ink); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid var(--line); background: rgba(230, 243, 252, .03);
+  font-size: 13.5px; color: var(--foam); transition: background .3s, border-color .3s, color .3s;
+}
+.chip:hover { border-color: var(--line-strong); }
+.chip[aria-pressed="true"] { background: var(--sky); border-color: var(--sky); color: var(--ink-900); }
+.paper .chip { border-color: rgba(6, 36, 58, .14); color: var(--paper-ink); background: #fff; }
+.paper .chip:hover { border-color: rgba(6, 36, 58, .4); }
+.paper .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+/* açıq "buzlaq" vərəq */
+.paper {
+  background: var(--glacier); color: var(--paper-ink);
+  border-radius: 40px 40px 0 0; margin-top: -40px; z-index: 2; color-scheme: light;
+}
+.paper + .paper { border-radius: 0; margin-top: 0; }
+
+/* sətir maskası (SplitText) */
+.line-mask { overflow: clip; padding-bottom: .08em; margin-bottom: -.08em; }
+
+/* WebGL səhnə konteyneri */
+.stage { position: relative; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
+/* shader-lər hazır olandan sonra görünür — ilk kadrın "donması" görünmür */
+.stage.is-warm { opacity: 1; }
+.stage canvas { display: block; touch-action: pan-y; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+.page-fallback { min-height: 100vh; background: var(--ink-950); }

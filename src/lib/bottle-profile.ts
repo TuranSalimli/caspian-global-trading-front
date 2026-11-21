@@ -1,0 +1,270 @@
+import type { Bottle, BottleShape, BottleVariant } from '../data/products'
+import { photoProfile, SECTIONS } from '../data/bottle-profiles'
+
+/**
+ * Prosedur butulka həndəsəsi.
+ * Real ölçülərdən (hündürlük, diametr — mm) profil qurulur, sonra hər halqa üçün
+ * "superellips" kəsiyi ilə fırladılır: dəyirmi (n=2), kvadrat (n≈7), yastı flyaqa (zScale<1).
+ * Vahid: 1 = 100 mm.
+ * Bu fayl three.js-siz təmiz riyaziyyatdır (SVG siluetlər üçün də istifadə olunur).
+ */
+
+export type ProfilePoint = { r: number; y: number; n: number; z: number }
+
+export type BottleSpec = {
+  shape: BottleShape
+  /** mm */
+  height: number
+  /** mm */
+  diameter: number
+  /** fotodan çıxarılmış kontur (‰ hündürlüyə nisbətən radius, dibdən ağıza) — varsa forma bir-bir bundan qurulur */
+  profile?: number[]
+  /** kəsik: n — superellips eksponenti, z — dərinlik miqyası */
+  section?: { n: number; z: number }
+}
+
+const MM = 0.01
+const smooth = (t: number) => t * t * (3 - 2 * t)
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+type ShapeDef = {
+  bodyTop: number // gövdənin bitdiyi yer (H nisbəti)
+  neckStart: number // çiynin bitib boğazın başladığı yer
+  n: number // kəsik eksponenti (2 = dairə)
+  z: number // dərinlik miqyası (flyaqa)
+  neck: number // boğaz radiusu, mm
+  lip: number // dodaq (venc) hündürlüyü, mm
+  body?: (t: number) => number // gövdə radiusunun t∈[0,1] boyunca əmsalı
+  shoulder?: 'round' | 'sharp' | 'long' | 'flat'
+}
+
+const DEFS: Record<BottleShape, ShapeDef> = {
+  vodka: { bodyTop: 0.6, neckStart: 0.73, n: 2, z: 1, neck: 14.5, lip: 12, shoulder: 'round' },
+  slim: { bodyTop: 0.68, neckStart: 0.77, n: 2, z: 1, neck: 14, lip: 12, shoulder: 'round' },
+  whisky: { bodyTop: 0.76, neckStart: 0.83, n: 2, z: 1, neck: 15.5, lip: 13, shoulder: 'sharp' },
+  square: { bodyTop: 0.79, neckStart: 0.85, n: 7, z: 1, neck: 15.5, lip: 13, shoulder: 'flat' },
+  barrel: { bodyTop: 0.66, neckStart: 0.76, n: 2, z: 1, neck: 14.5, lip: 12, shoulder: 'round', body: (t) => 0.86 + 0.14 * Math.sin(Math.PI * t) },
+  cone: { bodyTop: 0.72, neckStart: 0.8, n: 2, z: 1, neck: 15, lip: 13, shoulder: 'sharp', body: (t) => 1 - 0.2 * t },
+  wine: { bodyTop: 0.56, neckStart: 0.72, n: 2, z: 1, neck: 14.5, lip: 10, shoulder: 'long' },
+  champagne: { bodyTop: 0.5, neckStart: 0.74, n: 2, z: 1, neck: 15, lip: 14, shoulder: 'long' },
+  flask: { bodyTop: 0.72, neckStart: 0.8, n: 3.2, z: 0.55, neck: 14, lip: 12, shoulder: 'round' },
+  decanter: { bodyTop: 0.66, neckStart: 0.76, n: 2, z: 1, neck: 15.5, lip: 13, shoulder: 'round', body: (t) => 0.78 + 0.22 * Math.sin(Math.PI * (0.18 + 0.7 * t)) },
+  jar: { bodyTop: 0.82, neckStart: 0.88, n: 2, z: 1, neck: 0, lip: 10, shoulder: 'flat' },
+}
+
+/** Ölçü olmadıqda forma üçün tipik nisbətlər */
+export function fallbackDims(shape: BottleShape, capacity = 500) {
+  const k = Math.cbrt(capacity / 500)
+  const base: Record<BottleShape, [number, number]> = {
+    vodka: [290, 66], slim: [310, 62], whisky: [235, 78], square: [215, 72], barrel: [290, 70],
+    cone: [255, 80], wine: [300, 74], champagne: [300, 88], flask: [230, 70], decanter: [225, 92], jar: [90, 77],
+  }
+  const [h, d] = base[shape]
+  return { height: h * k, diameter: d * k }
+}
+
+/* ------------------------------------------------------------------ fotodan qurulan profil */
+
+const median = (a: number[]) => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1] }
+
+function cleanProfile(raw: number[]) {
+  const p = raw.slice()
+  // dibdəki əks-sədanı (döşəmə əksi) kəs: ilk 4 nöqtə gövdədən geniş ola bilməz
+  const ref = median(p.slice(4, 10))
+  for (let i = 0; i < 4; i++) p[i] = Math.min(p[i], ref)
+  // yüngül hamarlama (dodaq detalları qalsın)
+  return p.map((v, i) => (i === 0 || i >= p.length - 2 ? v : (p[i - 1] + 2 * v + p[i + 1]) / 4))
+}
+
+/** Catmull-Rom interpolyasiya */
+function sample(p: number[], t: number) {
+  const x = t * (p.length - 1)
+  const i = Math.floor(x)
+  const f = x - i
+  const p0 = p[Math.max(0, i - 1)], p1 = p[i], p2 = p[Math.min(p.length - 1, i + 1)], p3 = p[Math.min(p.length - 1, i + 2)]
+  return 0.5 * (2 * p1 + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (-p0 + 3 * p1 - 3 * p2 + p3) * f * f * f)
+}
+
+/** superellipsin sahəsi / dairənin sahəsi */
+function areaFactor(n: number) {
+  const t: [number, number][] = [[2, 1], [2.6, 1.07], [3.2, 1.12], [4, 1.17], [6, 1.23], [7, 1.245], [10, 1.26]]
+  for (let i = 1; i < t.length; i++) if (n <= t[i][0]) { const [a, fa] = t[i - 1], [b, fb] = t[i]; return lerp(fa, fb, (n - a) / (b - a)) }
+  return 1.26
+}
+
+/**
+ * Ölçü bilinməyəndə: fotodakı formanın həcmindən hündürlüyü hesabla.
+ * Xarici həcm ≈ tutum × 1.05 + şüşənin həcmi (çəki / 2.5 q/sm³; çəki yoxdursa tutumun 35%-i).
+ */
+export function dimsFromPhoto(profile: number[], section: { n: number; z: number } | undefined, capacity: number, known: { height?: number; diameter?: number; weight?: number } = {}) {
+  const p = cleanProfile(profile)
+  const maxRn = Math.max(...p) / 1000
+  if (known.height && known.diameter) return { height: known.height, diameter: known.diameter }
+  if (known.height) return { height: known.height, diameter: 2 * maxRn * known.height }
+  const f = areaFactor(section?.n ?? 2) * (section?.z ?? 1)
+  let integral = 0
+  for (let i = 0; i < p.length; i++) {
+    const rn = p[i] / 1000
+    // boğaz hissəsində kəsik dairəvidir
+    const w = clamp01((rn / maxRn - 0.42) / 0.25)
+    integral += Math.PI * rn * rn * lerp(1, f, w)
+  }
+  integral /= p.length
+  const vOut = capacity * 1.05 + (known.weight ? known.weight / 2.5 : capacity * 0.35)
+  const hCm = Math.cbrt(vOut / integral)
+  const height = known.diameter ? known.diameter / (2 * maxRn) : hCm * 10
+  return { height, diameter: known.diameter ?? 2 * maxRn * height }
+}
+
+function buildFromPhoto({ height, diameter, profile, section }: BottleSpec, steps: number): ProfilePoint[] {
+  const p = cleanProfile(profile!)
+  const H = height * MM
+  const R = (diameter / 2) * MM
+  const maxRn = Math.max(...p)
+  const k = R / maxRn
+  const sec = section ?? { n: 2, z: 1 }
+  const rowNZ = (r: number) => {
+    const w = clamp01((r / R - 0.42) / 0.25)
+    return { n: lerp(2, sec.n, w), z: lerp(1, sec.z, w) }
+  }
+  const pts: ProfilePoint[] = []
+  const r0 = p[0] * k
+  // dib: yüngül içəri batıq
+  pts.push({ r: 0, y: 0.03, ...rowNZ(r0) })
+  pts.push({ r: r0 * 0.6, y: 0.006, ...rowNZ(r0) })
+  for (let s = 0; s <= steps; s++) {
+    const t = s / steps
+    const r = Math.max(0.004, sample(p, t) * k)
+    pts.push({ r, y: t * H, ...rowNZ(r) })
+  }
+  const rTop = pts[pts.length - 1].r
+  pts.push({ r: rTop * 0.98, y: H + 0.002, n: 2, z: 1 })
+  pts.push({ r: rTop * 0.7, y: H, n: 2, z: 1 })
+  pts.push({ r: rTop * 0.7, y: H - 0.12, n: 2, z: 1 })
+  return pts
+}
+
+/** Məhsul + həcm → 3D spesifikasiya (fotodan kontur varsa onunla) */
+export function specFor(bottle: Bottle, variant: BottleVariant): BottleSpec & { estimated: boolean } {
+  const profile = photoProfile(bottle.id)
+  const section = SECTIONS[bottle.id] ?? (bottle.shape === 'square' ? { n: 7, z: 1 } : bottle.shape === 'flask' ? { n: 3.2, z: 0.55 } : undefined)
+  const estimated = !(variant.height && variant.diameter)
+  if (profile) {
+    const d = dimsFromPhoto(profile, section, variant.capacity, variant)
+    return { shape: bottle.shape, ...d, profile, section, estimated }
+  }
+  const d = estimated ? fallbackDims(bottle.shape, variant.capacity) : { height: variant.height!, diameter: variant.diameter! }
+  return { shape: bottle.shape, ...d, estimated }
+}
+
+export function buildProfile(spec: BottleSpec, steps = 90): ProfilePoint[] {
+  if (spec.profile) return buildFromPhoto(spec, Math.round(steps * 1.6))
+  const { shape, height, diameter } = spec
+  const d = DEFS[shape]
+  const H = height * MM
+  const R = (diameter / 2) * MM
+  const neckR = (d.neck || diameter * 0.43) * MM
+  const lipH = d.lip * MM
+  const bodyTop = d.bodyTop * H
+  const neckStart = d.neckStart * H
+  const lipStart = H - lipH
+  const pts: ProfilePoint[] = []
+
+  // dib: içəri batıq (punt) + yumru künc
+  const corner = Math.min(R * 0.12, 0.06)
+  pts.push({ r: 0, y: 0.035, n: d.n, z: d.z })
+  pts.push({ r: R * 0.55, y: 0.004, n: d.n, z: d.z })
+  for (let i = 0; i <= 6; i++) {
+    const a = (Math.PI / 2) * (i / 6)
+    const bodyR = R * (d.body ? d.body(0) : 1)
+    pts.push({ r: bodyR - corner + Math.sin(a) * corner, y: corner - Math.cos(a) * corner, n: d.n, z: d.z })
+  }
+
+  for (let i = 1; i <= steps; i++) {
+    const y = corner + (H - corner) * (i / steps)
+    let r: number
+    let n = d.n
+    if (y <= bodyTop) {
+      const t = (y - corner) / (bodyTop - corner)
+      r = R * (d.body ? d.body(t) : 1)
+    } else if (y <= neckStart) {
+      const t = (y - bodyTop) / (neckStart - bodyTop)
+      const top = R * (d.body ? d.body(1) : 1)
+      let k: number
+      switch (d.shoulder) {
+        case 'sharp': k = Math.sin((t * Math.PI) / 2) ** 0.6; break
+        case 'flat': k = 1 - Math.cos((t * Math.PI) / 2) ** 0.35; break
+        case 'long': k = smooth(t); break
+        default: k = smooth(Math.sqrt(t))
+      }
+      r = lerp(top, neckR, k)
+      n = lerp(d.n, 2, smooth(t))
+    } else if (y <= lipStart) {
+      const t = clamp01((y - neckStart) / (lipStart - neckStart))
+      r = neckR * (1 + 0.06 * (1 - t) ** 2)
+      n = 2
+    } else {
+      // venc: iki halqa
+      const t = (y - lipStart) / lipH
+      const bead = Math.max(0, Math.sin(t * Math.PI)) * 0.19 + (t < 0.35 ? 0.08 * Math.sin((t / 0.35) * Math.PI) : 0)
+      r = neckR * (1 + bead)
+      n = 2
+    }
+    pts.push({ r, y, n, z: n > 2.05 ? d.z : lerp(d.z, 1, clamp01((y - bodyTop) / (neckStart - bodyTop + 1e-6))) })
+  }
+  // ağız: içəri qatlanır
+  const inner = neckR * 0.72
+  pts.push({ r: neckR * 1.02, y: H + 0.002, n: 2, z: 1 })
+  pts.push({ r: inner, y: H, n: 2, z: 1 })
+  pts.push({ r: inner, y: H - 0.12, n: 2, z: 1 })
+  return pts
+}
+
+/** İçki (maye) üçün profil: içəridə, verilmiş səviyyəyə qədər */
+export function liquidProfile(profile: ProfilePoint[], level: number, wall = 0.045): ProfilePoint[] {
+  const top = profile.reduce((m, p) => Math.max(m, p.y), 0)
+  const cut = 0.05 + (top - 0.2) * level
+  const out: ProfilePoint[] = [{ r: 0, y: 0.05, n: profile[3].n, z: profile[3].z }]
+  for (const p of profile.slice(2)) {
+    if (p.y < 0.05) continue
+    if (p.y > cut) break
+    out.push({ ...p, r: Math.max(0.001, p.r - wall) })
+  }
+  const last = out[out.length - 1]
+  out.push({ ...last, y: cut })
+  out.push({ r: 0, y: cut, n: last.n, z: last.z })
+  return out
+}
+
+export function profileTop(profile: ProfilePoint[]) {
+  return profile.reduce((m, p) => Math.max(m, p.y), 0)
+}
+
+/** Verilmiş hündürlükdə profil radiusu (etiket və qapaq üçün) */
+export function radiusAt(profile: ProfilePoint[], y: number) {
+  for (let i = 1; i < profile.length; i++) {
+    const a = profile[i - 1]
+    const b = profile[i]
+    if ((a.y <= y && b.y >= y) && b.y > a.y) {
+      const t = (y - a.y) / (b.y - a.y)
+      return { r: lerp(a.r, b.r, t), n: lerp(a.n, b.n, t), z: lerp(a.z, b.z, t) }
+    }
+  }
+  return { r: profile[3].r, n: profile[3].n, z: profile[3].z }
+}
+
+/** SVG siluet (şəkil yüklənmədikdə və xətt animasiyaları üçün) */
+export function silhouettePath(spec: BottleSpec, w = 100, h = 200) {
+  const all = buildProfile(spec, 48)
+  const top = profileTop(all)
+  const p = all.filter((q) => q.y <= top + 1e-6)
+  const maxR = Math.max(...p.map((q) => q.r))
+  const s = Math.min((h * 0.96) / top, (w * 0.46) / maxR)
+  const cx = w / 2
+  const base = h - (h - top * s) / 2
+  const outline = p.slice(1, -2)
+  const right = outline.map((q) => `${(cx + q.r * s).toFixed(1)} ${(base - q.y * s).toFixed(1)}`)
+  const left = [...outline].reverse().map((q) => `${(cx - q.r * s).toFixed(1)} ${(base - q.y * s).toFixed(1)}`)
+  return `M${cx} ${base}L${right.join('L')}L${left.join('L')}Z`
+}

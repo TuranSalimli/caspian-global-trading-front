@@ -1,0 +1,21 @@
+/* ---------- intro ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 200; background: var(--ink-950);
+  display: grid; place-items: center; align-content: center; gap: 28px;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+.intro-logo { position: relative; width: min(600px, 80vw); visibility: hidden; overflow: hidden; padding: 4px; }
+.intro-logo .logo { overflow: visible; }
+.intro-shine {
+  position: absolute; inset: -20% auto -20% 0; width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(230, 243, 252, .55), transparent);
+  mix-blend-mode: overlay; transform: skewX(-18deg); pointer-events: none;
+}
+.intro-glow {
+  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+  background: radial-gradient(circle, rgba(4, 103, 158, .28), transparent 62%);
+}
+.intro-cap {
+  position: relative; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--mist);
+  opacity: 0; visibility: hidden; transform: translateY(10px);
+}

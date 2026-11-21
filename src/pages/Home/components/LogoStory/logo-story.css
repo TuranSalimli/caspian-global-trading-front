@@ -1,0 +1,40 @@
+/* ---------- loqo hekayəsi (pin) ---------- */
+.lstory {
+  height: 100vh; height: 100svh; min-height: 620px; overflow: hidden;
+  background: radial-gradient(90% 70% at 70% 50%, rgba(0, 56, 89, .55), transparent 70%), var(--ink-900);
+  border-top: 1px solid var(--line);
+}
+.ls-rings { position: absolute; inset: 0; pointer-events: none; }
+.ls-rings i { position: absolute; left: 66%; top: 50%; translate: -50% -50%; border-radius: 50%; border: 1px solid rgba(123, 196, 241, .08); }
+.ls-rings i:nth-child(1) { width: 40vmax; height: 40vmax; }
+.ls-rings i:nth-child(2) { width: 62vmax; height: 62vmax; }
+.ls-rings i:nth-child(3) { width: 86vmax; height: 86vmax; }
+.ls-in { height: 100%; display: grid; grid-template-columns: minmax(300px, 420px) 1fr; align-items: center; gap: 48px; }
+.ls-copy { display: grid; gap: 26px; }
+.ls-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.ls-item { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 16px 0; border-top: 1px solid var(--line); }
+.ls-num { font-family: var(--f-display); font-size: 12px; color: var(--sky); padding-top: 4px; }
+.ls-item b { font-family: var(--f-display); font-weight: 400; font-size: 19px; letter-spacing: -0.03em; }
+.ls-item p { font-size: 14px; color: var(--mist); }
+.ls-bar { position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--sky); transform-origin: 0 50%; }
+.ls-stage { position: relative; display: grid; place-items: center; gap: 36px; }
+.ls-logo { position: relative; width: min(760px, 100%); }
+.ls-glow {
+  position: absolute; left: 50%; top: 45%; width: 70%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(123, 196, 241, .16), transparent 65%); pointer-events: none;
+}
+.ls-final { position: relative; max-width: 46ch; text-align: center; font-size: clamp(16px, 1.3vw, 19px); color: var(--foam); }
+
+@media (max-width: 900px) {
+  .ls-in { grid-template-columns: 1fr; align-content: center; gap: 22px; padding-top: 70px; }
+  .ls-stage { order: -1; gap: 16px; }
+  .ls-logo { width: 92%; }
+  .ls-copy { gap: 10px; }
+  .ls-copy .h-lg { font-size: 30px; }
+  .ls-list { grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  .ls-item { padding: 10px 0; grid-template-columns: 28px 1fr; }
+  .ls-item b { font-size: 15px; }
+  .ls-item p { display: none; }
+  .ls-final { font-size: 14px; }
+  .ls-rings i { left: 50%; top: 30%; }
+}

@@ -1,0 +1,73 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { ScrollTrigger, prefersReducedMotion } from '../lib/gsap'
+import { curtain } from '../components/PageTransition/page-transition.component'
+import { whenWarm } from '../lib/intro'
+import { preloadRoute } from '../lib/routes'
+
+type TransitionState = {
+  /** Səhifəyə pərdə animasiyası ilə keçid */
+  go: (to: string) => void
+  /** Yeni səhifə render olunub — pərdəni qaldır */
+  pageReady: () => void
+}
+
+const Ctx = createContext<TransitionState | null>(null)
+
+export function TransitionProvider({ children }: { children: ReactNode }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const busy = useRef(false)
+  const covered = useRef(false)
+  const loc = useRef(location)
+  loc.current = location
+
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  }, [])
+
+  const go = useCallback((to: string) => {
+    const url = new URL(to, window.location.origin)
+    const same = url.pathname === loc.current.pathname && url.search === loc.current.search
+    if (same) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      return
+    }
+    if (busy.current) return
+    if (prefersReducedMotion()) { navigate(to); return }
+    busy.current = true
+    // pərdə örtülənə qədər yeni səhifənin kodu yüklənir
+    const ready = Promise.resolve(preloadRoute(url.pathname)).catch(() => undefined)
+    Promise.all([curtain.cover(), ready]).then(() => {
+      covered.current = true
+      navigate(to)
+    })
+  }, [navigate])
+
+  const pageReady = useCallback(() => {
+    window.scrollTo(0, 0)
+    // layout tam oturduqdan sonra triggerləri yenidən hesabla
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+      if (!covered.current) { busy.current = false; return }
+      covered.current = false
+      // 2 kadr gözlə (lazy 3D komponentlər mount olsun), sonra shader-lər hazır olana qədər
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        whenWarm().then(() => {
+          ScrollTrigger.refresh()
+          curtain.reveal().then(() => { busy.current = false })
+        })
+      }))
+    })
+  }, [])
+
+  const value = useMemo(() => ({ go, pageReady }), [go, pageReady])
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useTransition() {
+  const c = useContext(Ctx)
+  if (!c) throw new Error('useTransition must be inside TransitionProvider')
+  return c
+}

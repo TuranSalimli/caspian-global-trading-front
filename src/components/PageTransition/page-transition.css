@@ -1,0 +1,5 @@
+.ptr {
+  position: fixed; inset: 0; z-index: 180; display: grid; place-items: center; pointer-events: none; visibility: hidden;
+  background: radial-gradient(60% 60% at 50% 50%, #062a45, var(--ink-950) 70%);
+}
+.ptr-mark { width: 92px; }

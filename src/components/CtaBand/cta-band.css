@@ -1,0 +1,13 @@
+.cta {
+  position: relative; overflow: hidden; padding: 140px 0 130px; border-radius: 40px 40px 0 0; margin-top: -40px; z-index: 3;
+  background: radial-gradient(70% 80% at 20% 100%, rgba(4, 103, 158, .4), transparent 70%), var(--ink-900);
+}
+.cta-mark { position: absolute; right: -6%; top: 50%; width: min(620px, 60vw); translate: 0 -50%; opacity: .1; pointer-events: none; }
+.cta-in { position: relative; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; }
+.cta-side { display: grid; gap: 26px; }
+.cta-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 900px) {
+  .cta { padding: 90px 0; }
+  .cta-in { grid-template-columns: 1fr; }
+  .cta-mark { width: 90vw; right: -30%; }
+}

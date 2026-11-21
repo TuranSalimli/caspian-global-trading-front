@@ -1,0 +1,2 @@
+.logo { display: block; height: auto; overflow: visible; }
+.logo .lg-part, .logo .lg-letter { transform-box: fill-box; transform-origin: 50% 50%; }

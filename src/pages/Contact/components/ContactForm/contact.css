@@ -1,0 +1,64 @@
+.contact {
+  padding: 90px 0 150px; border-radius: 40px 40px 0 0; margin-top: -40px; z-index: 3;
+  background: radial-gradient(70% 60% at 85% 20%, rgba(4, 103, 158, .3), transparent 70%), var(--ink-900);
+}
+.ct-grid { display: grid; grid-template-columns: 1fr minmax(0, 560px); gap: 60px; align-items: start; }
+.ct-copy { display: grid; gap: 24px; align-content: start; }
+.ct-info { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.ct-info li { display: flex; gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+.ct-ico { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; color: var(--sky); flex: none; }
+.ct-info small { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--mist); }
+.ct-info a, .ct-info p { font-size: 18px; color: var(--foam); }
+.ct-info a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease-out); }
+.ct-info a:hover { background-size: 100% 1px; }
+
+.ct-form {
+  display: grid; gap: 16px; padding: 34px; border-radius: 32px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(123, 196, 241, .07), rgba(123, 196, 241, .02));
+}
+.ct-form h3 { font-size: 26px; font-weight: 400; margin-bottom: 4px; }
+.ct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ct-form label { display: grid; gap: 7px; }
+.ct-form label span { font-size: 12.5px; color: var(--mist); }
+.ct-form input, .ct-form textarea {
+  width: 100%; min-height: 50px; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--line-strong);
+  background: rgba(1, 10, 18, .45); outline: none; transition: border-color .3s, background .3s; resize: vertical;
+}
+.ct-form input:focus, .ct-form textarea:focus { border-color: var(--sky); background: rgba(1, 10, 18, .7); }
+.ct-form .btn { justify-self: start; }
+.ct-err { color: #ff9b9b; font-size: 14px; }
+.ct-attach { border-radius: 18px; border: 1px solid var(--sky); background: rgba(123, 196, 241, .08); padding: 14px 16px; }
+.ct-attach-head { display: flex; align-items: center; gap: 8px; color: var(--sky); font-size: 13px; }
+.ct-attach-head b { font-weight: 500; }
+.ct-attach-head button { margin-left: auto; border: 0; background: none; color: var(--mist); width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+.ct-attach-head button:hover { background: rgba(230, 243, 252, .08); }
+.ct-attach pre { margin: 8px 0 0; font-family: var(--f-body); font-size: 13.5px; line-height: 1.6; color: var(--foam); white-space: pre-wrap; }
+
+.ct-map {
+  position: relative; margin-top: 70px; height: min(520px, 62vh); border-radius: 32px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--ink-850);
+}
+/* xəritəni saytın tünd palitrasına uyğunlaşdır */
+.ct-map iframe { width: 100%; height: 100%; border: 0; filter: invert(.9) hue-rotate(180deg) saturate(.75) brightness(.95) contrast(.95); }
+.ct-map-card {
+  position: absolute; left: 22px; bottom: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; max-width: calc(100% - 44px);
+  padding: 16px 18px; border-radius: 22px; background: rgba(3, 17, 29, .92); border: 1px solid var(--line-strong);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6);
+}
+.ct-map-pin { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--sky); color: var(--ink-900); flex: none; animation: ctPulse 2.4s var(--ease-out) infinite; }
+@keyframes ctPulse { 0% { box-shadow: 0 0 0 0 rgba(123, 196, 241, .55); } 100% { box-shadow: 0 0 0 18px rgba(123, 196, 241, 0); } }
+.ct-map-card small { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--mist); }
+.ct-map-card b { font-weight: 500; font-size: 17px; }
+.ct-map-links { display: flex; gap: 14px; margin-left: 10px; }
+.ct-map-links a { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sky); }
+.ct-map-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) {
+  .ct-map { margin-top: 44px; height: 440px; border-radius: 24px; }
+  .ct-map-card { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+  .ct-map-links { margin-left: 0; width: 100%; }
+  .contact { padding: 90px 0 80px; }
+  .ct-grid { grid-template-columns: 1fr; gap: 36px; }
+  .ct-form { padding: 22px; border-radius: 24px; }
+  .ct-row { grid-template-columns: 1fr; }
+  .ct-form .btn { justify-self: stretch; }
+}

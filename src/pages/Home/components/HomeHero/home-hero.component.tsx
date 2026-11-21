@@ -1,0 +1,168 @@
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION_OK, prefersReducedMotion } from '../../../../lib/gsap'
+import { pageEnter } from '../../../../lib/intro'
+import useTranslation from '../../../../hooks/useTranslation'
+import { useMagnetic } from '../../../../hooks/useMagnetic'
+import { Arrow, Cube } from '../../../../components/Icons/icons.component'
+import TransitionLink from '../../../../components/TransitionLink/transition-link.component'
+import { hasWebGL } from '../../../../lib/webgl'
+import type { HeroMotion } from './hero-scene.component'
+import { silhouettePath, specFor } from '../../../../lib/bottle-profile'
+import { bottles } from '../../../../data/products'
+import './home-hero.css'
+
+
+const HeroScene = lazy(() => import('./hero-scene.component'))
+/** Hero butulkası — HILL 0,7 L, fotodan çıxarılmış real kontur və real ölçülərlə */
+const HILL_BOTTLE = bottles.find((b) => b.id === 1696)!
+const HILL = specFor(HILL_BOTTLE, HILL_BOTTLE.variants.find((v) => v.capacity === 700)!)
+
+export default function HomeHeroComponent() {
+  const t = useTranslation()
+  const ref = useRef<HTMLElement>(null)
+  const ctaRef = useRef<HTMLAnchorElement>(null)
+  useMagnetic(ctaRef)
+  const mobile = typeof window !== 'undefined' && window.innerWidth < 901
+  /** mobil ekranda butulka kiçik və yuxarıda — başlıq altda qalsın */
+  const restY = mobile ? 0.42 : 0
+  /** scroll-un başlanğıc vəziyyəti — yuxarı qayıdanda dəqiq bura qayıdır */
+  const REST = { fill: 0, pour: 0, cap: 1, label: 0, wax: 0, rot: 0.15, x: mobile ? 0 : 0.9, y: restY, scale: mobile ? 0.74 : 1 }
+  const motion = useRef<HeroMotion>({ ...REST, tilt: 0.1, enterY: -3.4, enterRot: -0.65 })
+  const [webgl] = useState(() => hasWebGL())
+  const fallback = useMemo(() => silhouettePath(HILL, 100, 260), [])
+
+  useGSAP(() => {
+    const m = motion.current
+    const mm = gsap.matchMedia()
+    const reduce = prefersReducedMotion()
+
+    // Giriş: intro bitəndən sonra
+    // words+chars: hərflər animasiya olunur, amma söz ortadan sətrə keçmir
+    const split = new SplitText('.hero-title .ht-line', { type: 'words,chars', wordsClass: 'ht-word', charsClass: 'ht-char' })
+    // Timeline sinxron yaranır (gsap context-ə düşür, unmount-da təmizlənir) və pərdə/intro bitəndə oynayır.
+    // fromTo — son dəyərlər dəqiqdir, ikiqat işə düşsə də element gizli qalmır.
+    let cancelled = false
+    const enter = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
+    if (reduce) {
+      Object.assign(m, { enterY: 0, enterRot: 0, tilt: 0 })
+    } else {
+      enter.fromTo(split.chars, { yPercent: 120, rotate: 8 }, { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.022 })
+        .fromTo('.hero-eyebrow, .hero-text, .hero-ctas > *, .hero-meta', { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.08 }, 0.35)
+        .fromTo('.hero-ring', { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2, stagger: 0.15 }, 0.1)
+        .to(m, { enterY: 0, enterRot: 0, tilt: 0, duration: 2.2, ease: 'expo.out' }, 0)
+    }
+    pageEnter().then(() => { if (!cancelled) enter.play() })
+
+    // Scroll ssenarisi: forma → doldurma → bağlama → brend
+    mm.add(MOTION_OK, () => {
+      const isDesk = window.matchMedia('(min-width: 901px)').matches
+      const steps = gsap.utils.toArray<HTMLElement>('.hero-steps li')
+      let current = -1
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: ref.current, start: 'top top', end: '+=330%', scrub: 1, pin: true, anticipatePin: 1,
+          // React state yox — yalnız mərhələ dəyişəndə DOM class-ı (scroll zamanı re-render olmur)
+          onUpdate: (s) => {
+            const time = s.progress * tl.duration()
+            const step = time >= 3.3 ? 3 : time >= 2.45 ? 2 : time >= 1.4 ? 1 : 0
+            if (step === current) return
+            current = step
+            steps.forEach((li, i) => { li.classList.toggle('on', i === step); li.classList.toggle('done', i < step) })
+          },
+        },
+      })
+      tl.to('.hero-copy', { yPercent: -18, autoAlpha: 0, duration: 0.8 }, 0)
+        .to('.hero-ring', { scale: 1.25, autoAlpha: 0.35, duration: 1 }, 0)
+        .fromTo(m, { x: REST.x, y: REST.y, scale: REST.scale, rot: REST.rot }, { x: isDesk ? 0.25 : 0, y: isDesk ? -0.08 : 0.25, scale: isDesk ? 0.92 : 0.8, rot: Math.PI * 0.9, duration: 1, immediateRender: false }, 0)
+        .fromTo('.hero-story', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.55)
+        // 01 forma — ölçü xətləri
+        .from('.hero-spec', { autoAlpha: 0, x: (i) => (i % 2 ? 30 : -30), duration: 0.4, stagger: 0.08 }, 0.7)
+        // 02 doldurma
+        .fromTo(m, { pour: 0 }, { pour: 1, duration: 0.18, immediateRender: false }, 1.3)
+        .fromTo(m, { fill: 0, rot: Math.PI * 0.9 }, { fill: 0.82, rot: Math.PI * 1.45, duration: 1.1, ease: 'power1.inOut', immediateRender: false }, 1.4)
+        .fromTo(m, { pour: 1 }, { pour: 0, duration: 0.2, immediateRender: false }, 2.42)
+        .fromTo(m, { rot: Math.PI * 1.45 }, { rot: Math.PI * 1.6, duration: 0.1, immediateRender: false }, 2.5)
+        .to('.hero-spec', { autoAlpha: 0, duration: 0.3 }, 1.5)
+        // 03 bağlama
+        .fromTo(m, { cap: 1, rot: Math.PI * 1.6 }, { cap: 0, rot: Math.PI * 2.05, duration: 0.8, ease: 'power2.inOut', immediateRender: false }, 2.5)
+        // 04 brend
+        .fromTo(m, { label: 0 }, { label: 1, duration: 0.65, ease: 'power2.inOut', immediateRender: false }, 3.25)
+        .fromTo(m, { wax: 0, rot: Math.PI * 2.05 }, { wax: 1, rot: Math.PI * 2.6, duration: 0.7, immediateRender: false }, 3.45)
+        .fromTo(m, { x: isDesk ? 0.25 : 0 }, { x: isDesk ? 0.7 : 0, duration: 0.6, immediateRender: false }, 3.6)
+        .to('.hero-steps', { autoAlpha: 0, x: -30, duration: 0.4 }, 3.65)
+        .to('.hero-final', { autoAlpha: 1, y: 0, duration: 0.5 }, 3.8)
+        .to({}, { duration: 0.35 })
+      return () => { /* matchMedia revert */ }
+    })
+
+    // reduced motion: bitmiş butulka
+    mm.add('(prefers-reduced-motion: reduce)', () => { Object.assign(m, { fill: 0.82, pour: 0, cap: 0, label: 1, wax: 1, enterY: 0, enterRot: 0, tilt: 0 }) })
+    ScrollTrigger.refresh()
+    return () => { cancelled = true; split.revert() }
+  }, { scope: ref })
+
+  return (
+    <section className="hero" ref={ref}>
+      <div className="hero-bg" aria-hidden="true">
+        <span className="hero-ring r1" /><span className="hero-ring r2" /><span className="hero-ring r3" />
+        <span className="hero-grain" />
+      </div>
+
+      <div className="hero-canvas">
+        <svg className="hero-fallback" viewBox="0 0 100 260" aria-hidden="true"><path d={fallback} /></svg>
+        {webgl && (
+          <Suspense fallback={null}>
+            <HeroScene motion={motion} />
+          </Suspense>
+        )}
+      </div>
+
+      <div className="hero-ui wrap">
+        <div className="hero-copy">
+          <p className="eyebrow hero-eyebrow">{t.hero.eyebrow}</p>
+          <h1 className="hero-title h-xl">
+            {t.hero.titleLines.map((l, i) => (
+              <span key={i} className={`ht-line l${i}`}>{l}</span>
+            ))}
+          </h1>
+          <p className="hero-text lead">{t.hero.text}</p>
+          <div className="hero-ctas">
+            <TransitionLink className="btn btn-sky btn-lg" to="/mehsullar" ref={ctaRef}>{t.hero.ctaCatalog}<Arrow /></TransitionLink>
+            <TransitionLink className="btn btn-ghost btn-lg" to="/studio"><Cube />{t.hero.ctaStudio}</TransitionLink>
+          </div>
+        </div>
+
+        <div className="hero-meta" aria-hidden="true">
+          <span className="hero-scroll"><i />{t.hero.scroll}</span>
+          <span>{t.hero.model}</span>
+        </div>
+
+        {/* scroll hekayəsi */}
+        <div className="hero-story" aria-live="polite">
+          <ol className="hero-steps">
+            {t.hero.steps.map((s, i) => (
+              <li key={s.k} className={i === 0 ? 'on' : ''}>
+                <span className="hs-k">{s.k}</span>
+                <div><b>{s.t}</b><p>{s.d}</p></div>
+              </li>
+            ))}
+          </ol>
+          <div className="hero-specs" aria-hidden="true">
+            {t.hero.specs.map((s, i) => (
+              <div key={s.label} className={`hero-spec sp${i}`}>
+                <i />
+                <small>{s.label}</small>
+                <b>{s.value}<em>{s.unit}</em></b>
+              </div>
+            ))}
+          </div>
+          <div className="hero-final">
+            <p>Real ölçülər. Real material.<br />İstənilən konfiqurasiya.</p>
+            <TransitionLink className="btn btn-sky" to="/studio"><Cube />{t.hero.ctaStudio}</TransitionLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

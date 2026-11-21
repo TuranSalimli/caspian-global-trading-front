@@ -1,0 +1,244 @@
+// Saytın bütün Azərbaycan dilindəki mətnləri.
+// Yeni dil əlavə etmək üçün: locales/en.ts (eyni struktur) → i18n/index.ts-ə əlavə edin.
+
+const contact = {
+  email: 'info@caspianglobaltrading.com',
+  phone: '+994 50 212 01 06',
+  phoneHref: 'tel:+994502120106',
+  address: 'Bakı, Mehdi Hüseyn küçəsi 48',
+  mapQuery: 'Mehdi Hüseyn küçəsi 48, Bakı, Azərbaycan',
+  city: 'Bakı, Azərbaycan',
+}
+
+export const az = {
+  nav: [
+    { to: '/', label: 'Ana səhifə' },
+    { to: '/mehsullar', label: 'Məhsullar' },
+    { to: '/studio', label: '3D Studio' },
+    { to: '/haqqimizda', label: 'Haqqımızda' },
+    { to: '/elaqe', label: 'Əlaqə' },
+  ],
+  common: {
+    quote: 'Təklif al',
+    menu: 'Menyu',
+    mainMenu: 'Əsas menyu',
+    mobileMenu: 'Mobil menyu',
+    home: 'Caspian Global Trading — ana səhifə',
+    close: 'Bağla',
+    more: 'Ətraflı',
+    showMore: 'Daha çox göstər',
+    all: 'Hamısı',
+    mm: 'mm',
+    g: 'q',
+  },
+
+  hero: {
+    eyebrow: 'Premium şüşə qablaşdırma · Bakı',
+    titleLines: ['Brendinizin', 'şüşədəki', 'imzası.'],
+    text: 'Caspian Global Trading içki brendləri üçün premium şüşə butulkalar, qapaqlar, etiketlər və möhür mumu tədarük edir — dizayndan seriya istehsalına və çatdırılmaya qədər.',
+    ctaCatalog: 'Kataloqa bax',
+    ctaStudio: '3D Studionu aç',
+    scroll: 'Scroll',
+    model: 'HILL · 0,7 L',
+    steps: [
+      { k: '01', t: 'Forma', d: 'Real ölçülərlə modelləşdirilmiş 3D butulka.' },
+      { k: '02', t: 'Doldurma', d: 'Şüşənin şəffaflığı və rəngi mayedə necə görünür.' },
+      { k: '03', t: 'Bağlama', d: 'Camus tıxac, vint qapaq və ya «Guala».' },
+      { k: '04', t: 'Brend', d: 'Etiket və mum möhürlə bitmiş məhsul.' },
+    ],
+    specs: [
+      { label: 'Hündürlük', value: '323', unit: 'mm' },
+      { label: 'Diametr', value: '72', unit: 'mm' },
+      { label: 'Çəki', value: '750', unit: 'q' },
+      { label: 'Həcm', value: '0,7', unit: 'L' },
+    ],
+  },
+
+  story: {
+    eyebrow: 'Bir ünvan',
+    title: 'Dörd hissə.\nBir bütöv.',
+    pieces: [
+      { k: 'arcTop', t: 'Şüşə butulka', d: 'Premium, standart və klassik seriyalar' },
+      { k: 'wingSky', t: 'Qapaq və tıxac', d: 'Camus, Guala, vint və kapsullar' },
+      { k: 'arcOcean', t: 'Etiket', d: 'Müasir çap texnologiyaları ilə' },
+      { k: 'wingNavy', t: 'Möhür mumu', d: '71 rəng, sədəfli seriya daxil' },
+    ],
+    final: 'Butulkadan möhürə qədər bütün qablaşdırma — bir tərəfdaşdan, bir müqavilə ilə.',
+  },
+
+  stats: [
+    { value: 90, suffix: '', label: 'şüşə butulka modeli' },
+    { value: 13, suffix: '', label: 'bağlama həlli' },
+    { value: 71, suffix: '', label: 'möhür mumu rəngi' },
+    { value: 50, suffix: '+', label: 'ixrac ölkəsi' },
+    { value: 20, suffix: '+', label: 'il sənaye təcrübəsi' },
+  ],
+  marquee: ['Butulkalar', 'Camus tıxaclar', 'Etiketlər', 'Möhür mumu', 'Kapsullar', 'Dozatorlar', 'Fərdi dizayn', 'Logistika'],
+
+  studio: {
+    eyebrow: '3D Studio',
+    title: 'Butulkanızı\nindi yığın.',
+    text: 'Model, həcm, şüşə rəngi, qapaq və mum möhürü seçin, etiketə brendinizin adını yazın. Hazır konfiqurasiyanı bir kliklə təklif sorğusuna çevirin.',
+    hint: 'Fırlatmaq üçün sürüşdürün',
+    model: 'Model',
+    volume: 'Həcm',
+    glass: 'Şüşə rəngi',
+    closure: 'Bağlama',
+    liquid: 'Maye',
+    label: 'Etiket',
+    brand: 'Brend adı',
+    brandPlaceholder: 'Brendinizin adı',
+    sub: 'premium vodka · 40%',
+    wax: 'Mum möhür',
+    noWax: 'Yox',
+    allWax: 'Bütün 71 rəng',
+    specs: { height: 'Hündürlük', diameter: 'Diametr', weight: 'Çəki', neck: 'Boğaz' },
+    estimated: '≈ təxmini',
+    cta: 'Bu konfiqurasiya üçün təklif al',
+    reset: 'Sıfırla',
+    series: 'Seriya',
+  },
+
+  catalog: {
+    eyebrow: 'Kataloq',
+    title: 'Məhsullar',
+    text: 'Bütün məhsullar real texniki göstəricilərlə. İstənilən butulkanı 3D-də fırladın və ya birbaşa Studioda konfiqurasiya edin.',
+    tabs: { bottles: 'Şüşə butulkalar', closures: 'Qapaqlar', labels: 'Etiketlər', wax: 'Möhür mumu' },
+    search: 'Model axtar…',
+    volume: 'Həcm',
+    series: 'Seriya',
+    sort: { default: 'Standart sıra', height: 'Hündürlüyə görə', volume: 'Həcmə görə' },
+    view3d: '3D bax',
+    openStudio: 'Studioda aç',
+    empty: 'Bu filtrə uyğun məhsul tapılmadı.',
+    reset: 'Filtrləri sıfırla',
+    found: 'model',
+    waxText: 'Möhür mumu butulkanı əsl sənət əsərinə çevirir. Rəngin üzərinə klikləyin — Studioda dərhal butulkanın üzərində görəcəksiniz.',
+    pearl: 'Sədəfli',
+    table: { volume: 'Həcm', height: 'Hündürlük', weight: 'Çəki', diameter: 'Diametr', neck: 'Boğaz', finish: 'Venc' },
+    modalPhoto: 'Foto',
+    modal3d: '3D model',
+    quoteFor: 'Bu məhsul üçün təklif al',
+  },
+
+  process: {
+    eyebrow: 'İstehsal',
+    title: 'İdeyadan rəfə qədər.',
+    text: 'Kiçik və böyük partiyalar üçün butulka və bankaların hazırlanmasının bütün mərhələləri bizimlə.',
+    steps: [
+      { k: '01', t: 'Dizayn', items: ['Dizayn konsepsiyası', '3D vizualizasiya', 'Texniki çertyoj', 'Maket'] },
+      { k: '02', t: 'Sınaq', items: ['Sınaq qəlibi', 'Sınaq nümunəsi', 'Keyfiyyət yoxlaması', 'Təsdiq'] },
+      { k: '03', t: 'İstehsal', items: ['Seriya qəlibi', 'İstənilən həcmdə partiya', 'Avropa standartları', 'Ciddi QC'] },
+      { k: '04', t: 'Dekor', items: ['Etiket və çap', 'Qapaq və tıxac', 'Mum möhür', 'Kapsul'] },
+      { k: '05', t: 'Logistika', items: ['Bütün regionlar', 'Anbar imkanları', 'Vaxtında çatdırılma', '50+ ölkəyə ixrac'] },
+    ],
+  },
+
+  about: {
+    eyebrow: 'Niyə biz',
+    title: 'Premium keyfiyyətin\netibarlı ünvanı.',
+    text: 'Aparıcı içki brendləri üçün şüşə qablaşdırma həllərində etibarlı tərəfdaş. Azərbaycandan dünyaya — ticarət, daşıma, qablaşdırma və investisiya.',
+    items: [
+      { t: 'Yüksək keyfiyyət', d: 'Avropa standartlarına uyğun istehsal prosesləri və ciddi keyfiyyət nəzarəti.' },
+      { t: 'Qlobal ixrac', d: '50-dən çox ölkəyə etibarlı çatdırılma şəbəkəsi ilə brendinizi dünyaya çıxarın.' },
+      { t: 'Sürətli çatdırılma', d: 'Sifarişlərinizin vaxtında və təhlükəsiz çatdırılmasına zəmanət veririk.' },
+      { t: 'Peşəkar dəstək', d: 'Layihədən çatdırılmaya qədər hər addımda mütəxəssislərimiz yanınızdadır.' },
+      { t: 'Etibarlılıq', d: '20 ildən çox sənaye təcrübəsi ilə yüzlərlə brendin etibarlı tərəfdaşı.' },
+      { t: 'Ekoloji yanaşma', d: 'Davamlı istehsal və ətraf mühitə həssas qablaşdırma həlləri.' },
+    ],
+  },
+
+  contact: {
+    ...contact,
+    eyebrow: 'Əlaqə',
+    title: 'Təklifinizi\nbirlikdə hazırlayaq.',
+    text: 'Brendiniz üçün ideal şüşə qablaşdırmanı birlikdə tapaq. Mütəxəssislərimiz sizə kömək etməyə hazırdır.',
+    labels: { email: 'E-poçt', phone: 'Telefon', office: 'Ofis' },
+    map: { title: 'Ofisimiz xəritədə', open: 'Google Maps-də aç', route: 'Marşrut qur' },
+    form: {
+      title: 'Sorğu göndər',
+      name: 'Ad, soyad *',
+      company: 'Şirkət',
+      email: 'E-poçt',
+      phone: 'Telefon',
+      message: 'Mesaj',
+      messagePh: 'Hansı məhsul, həcm və miqdar maraqlandırır?',
+      send: 'Göndər',
+      sending: 'Göndərilir…',
+      attached: 'Seçilmiş konfiqurasiya',
+      remove: 'Sil',
+      errName: 'Zəhmət olmasa adınızı yazın.',
+      errContact: 'E-poçt və ya telefon nömrəsi qeyd edin.',
+      ok: 'Sorğunuz göndərildi. Mütəxəssisimiz tezliklə sizinlə əlaqə saxlayacaq.',
+      fail: 'Göndərmək alınmadı. Zəhmət olmasa bir az sonra yenidən cəhd edin və ya bizə zəng edin.',
+    },
+  },
+
+  footer: {
+    tagline: 'Azərbaycandan dünyaya — premium şüşə qablaşdırma həlləri.',
+    products: 'Məhsullar',
+    company: 'Şirkət',
+    contact: 'Əlaqə',
+    rights: 'Bütün hüquqlar qorunur.',
+    top: 'Yuxarı',
+  },
+
+  home: {
+    featured: {
+      eyebrow: 'Bestseller',
+      title: 'Ən çox\nsatılanlar',
+      text: 'Müştərilərimizin ən çox sifariş etdiyi butulkalar — hər biri real ölçüləri və 3D modeli ilə.',
+      all: 'Bütün butulkalar',
+      badge: 'Bestseller',
+    },
+    categories: {
+      eyebrow: 'Kateqoriyalar',
+      title: 'Qablaşdırmanın\nhər hissəsi',
+      items: [
+        { slug: 'butulkalar', t: 'Şüşə butulkalar', d: 'Araq, konyak, şərab və likör üçün premium, standart və klassik seriyalar.' },
+        { slug: 'qapaqlar', t: 'Qapaq və tıxaclar', d: 'Camus T-tıxaclar, «Guala» dozatorlu qapaqlar, vint qapaqlar və kapsullar.' },
+        { slug: 'etiketler', t: 'Etiketlər', d: 'Araq, şərab və köpüklü şərab üçün müasir çap texnologiyaları ilə etiketlər.' },
+        { slug: 'mohur-mumu', t: 'Möhür mumu', d: 'Butulkanı sənət əsərinə çevirən 71 rəng, sədəfli seriya daxil.' },
+      ],
+    },
+    teaser: {
+      eyebrow: '3D Studio',
+      title: 'Butulkanı sifarişdən\nəvvəl görün.',
+      text: 'Forma, həcm, şüşə rəngi, qapaq, etiket və mum möhür — hamısını brauzerdə, real ölçülərlə yığın və hazır konfiqurasiyanı təklif sorğusuna çevirin.',
+      cta: '3D Studionu aç',
+      points: ['90 model real ölçülərlə', '7 şüşə rəngi, 71 mum rəngi', 'Etiketdə öz brendinizin adı'],
+    },
+  },
+
+  cta: {
+    title: 'Brendiniz üçün\nideal qablaşdırma.',
+    text: 'Sorğu göndərin — mütəxəssislərimiz sizinlə əlaqə saxlayıb ən uyğun həlli təklif edəcək.',
+    button: 'Təklif al',
+  },
+
+  pages: {
+    products: { eyebrow: 'Kataloq', title: 'Məhsullar', text: 'Butulkalar, qapaqlar, etiketlər və möhür mumu — bütün məhsullar real texniki göstəricilərlə.' },
+    studio: { eyebrow: '3D Studio', title: 'Butulkanızı yığın', text: 'Model, həcm, şüşə rəngi, qapaq və mum möhürü seçin, etiketə brendinizin adını yazın.' },
+    about: { eyebrow: 'Haqqımızda', title: 'Azərbaycandan dünyaya', text: 'Ticarət, daşıma, qablaşdırma və investisiya sahəsində etibarlı biznes tərəfdaşınız. Bazarınızı Caspian Global Trading ilə genişləndirin.' },
+    contact: { eyebrow: 'Əlaqə', title: 'Bizimlə əlaqə', text: 'Brendiniz üçün ideal şüşə qablaşdırmanı birlikdə tapaq.' },
+    notFound: { title: 'Səhifə tapılmadı', text: 'Axtardığınız səhifə köçürülüb və ya mövcud deyil.', back: 'Ana səhifəyə qayıt' },
+  },
+
+  product: {
+    back: 'Bütün butulkalar',
+    specs: 'Texniki göstəricilər',
+    volume: 'Həcm',
+    related: 'Bu seriyadan digər modellər',
+    configure: 'Studioda konfiqurasiya et',
+    quote: 'Bu model üçün təklif al',
+    photo: 'Foto',
+    model3d: '3D model',
+    estimated: '3D model tipik nisbətlərlə göstərilir — dəqiq çertyoj sorğu ilə təqdim olunur.',
+    features: ['Avropa standartlarına uyğun şüşə', 'Camus, GPI və vintli bağlamalar', 'Etiket, kapsul və mum möhürlə tam dekor', 'İstənilən həcmdə partiya'],
+    notFound: 'Bu model tapılmadı.',
+  },
+
+  toast: { success: 'Uğurlu', error: 'Xəta', close: 'Bağla' },
+}
+
+export type Dictionary = typeof az
