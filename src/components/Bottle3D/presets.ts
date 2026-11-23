@@ -1,6 +1,6 @@
 // 3D konfiqurator üçün hazır seçimlər
 
-export type GlassKey = 'flint' | 'extraflint' | 'olive' | 'amber' | 'cobalt' | 'smoke' | 'frost'
+export type GlassKey = 'flint' | 'extraflint' | 'green' | 'olive' | 'amber' | 'cobalt' | 'smoke' | 'frost'
 export type ClosureKey = 'camus' | 'camusWood' | 'screw' | 'guala' | 'none'
 export type LiquidKey = 'none' | 'vodka' | 'cognac' | 'wine' | 'gin'
 export type LabelKey = 'ivory' | 'noir' | 'navy' | 'none'
@@ -8,10 +8,11 @@ export type LabelKey = 'ivory' | 'noir' | 'navy' | 'none'
 export const GLASS: Record<GlassKey, { name: string; color: string; roughness: number; attenuation: string; distance: number; swatch: string }> = {
   flint: { name: 'Flint (şəffaf)', color: '#ffffff', roughness: 0.02, attenuation: '#e9f4ff', distance: 2.4, swatch: 'linear-gradient(135deg,#ffffff,#d8e7f3)' },
   extraflint: { name: 'Ekstra-flint', color: '#ffffff', roughness: 0, attenuation: '#ffffff', distance: 8, swatch: 'linear-gradient(135deg,#ffffff,#f3f8fb)' },
-  olive: { name: 'Zeytun yaşılı', color: '#9fd18f', roughness: 0.02, attenuation: '#2f6a2a', distance: 0.35, swatch: 'linear-gradient(135deg,#7cb26c,#1f4a1c)' },
-  amber: { name: 'Kəhrəba', color: '#ffc58a', roughness: 0.02, attenuation: '#8a3f0a', distance: 0.3, swatch: 'linear-gradient(135deg,#e2a05c,#6b2f08)' },
-  cobalt: { name: 'Kobalt', color: '#9cb8ff', roughness: 0.02, attenuation: '#1736a6', distance: 0.3, swatch: 'linear-gradient(135deg,#6f8fff,#122a86)' },
-  smoke: { name: 'Füme', color: '#b9bec6', roughness: 0.03, attenuation: '#1d2229', distance: 0.32, swatch: 'linear-gradient(135deg,#8a9099,#1b1f25)' },
+  green: { name: 'Yaşıl', color: '#b4f0a0', roughness: 0.02, attenuation: '#2a9a34', distance: 1.4, swatch: 'linear-gradient(135deg,#8fe07a,#1c7a26)' },
+  olive: { name: 'Zeytun yaşılı', color: '#b6dca6', roughness: 0.02, attenuation: '#4a7a36', distance: 1.1, swatch: 'linear-gradient(135deg,#7cb26c,#1f4a1c)' },
+  amber: { name: 'Kəhrəba', color: '#ffc58a', roughness: 0.02, attenuation: '#a2541a', distance: 0.9, swatch: 'linear-gradient(135deg,#e2a05c,#6b2f08)' },
+  cobalt: { name: 'Kobalt', color: '#9cb8ff', roughness: 0.02, attenuation: '#1f44b8', distance: 0.8, swatch: 'linear-gradient(135deg,#6f8fff,#122a86)' },
+  smoke: { name: 'Füme', color: '#b9bec6', roughness: 0.03, attenuation: '#2a3038', distance: 0.8, swatch: 'linear-gradient(135deg,#8a9099,#1b1f25)' },
   frost: { name: 'Mat (frost)', color: '#ffffff', roughness: 0.32, attenuation: '#f1f7fb', distance: 3, swatch: 'linear-gradient(135deg,#f4f7f9,#c9d6df)' },
 }
 

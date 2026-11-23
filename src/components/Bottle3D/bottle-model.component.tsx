@@ -38,6 +38,8 @@ type Props = {
   motion?: MutableRefObject<BottleMotion>
   /** modeli şaquli mərkəzləşdir */
   center?: boolean
+  /** öz kölgəsi (fırlatma rejimində kölgə ayrıca, sabit çəkilir) */
+  shadow?: boolean
 }
 
 const WALL = 0.04
@@ -170,7 +172,7 @@ function superDisc(n: number, z: number) {
 }
 
 let shadowTex: THREE.Texture | null = null
-function getShadowTexture() {
+export function getShadowTexture() {
   if (shadowTex) return shadowTex
   const c = document.createElement('canvas')
   c.width = c.height = 256
@@ -189,7 +191,7 @@ function getShadowTexture() {
 
 export default function BottleModel({
   spec, glass = 'flint', closure = 'camus', liquid = 'vodka', label = 'ivory', brand = 'CASPIAN',
-  sub = 'premium vodka · 40%', wax = null, pearlWax = false, quality: qualityProp, motion, center = true,
+  sub = 'premium vodka · 40%', wax = null, pearlWax = false, quality: qualityProp, motion, center = true, shadow = true,
 }: Props) {
   const stageQuality = useStageQuality()
   const quality = qualityProp === 'low' ? 'low' : stageQuality
@@ -397,10 +399,10 @@ export default function BottleModel({
       )}
 
       {/* yumşaq kölgə */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.002, 0]} scale={profile[BODY].r * 5.2}>
+      {shadow && <mesh rotation-x={-Math.PI / 2} position={[0, 0.002, 0]} scale={profile[BODY].r * 5.2}>
         <planeGeometry />
         <meshBasicMaterial map={getShadowTexture()} transparent depthWrite={false} opacity={0.9} />
-      </mesh>
+      </mesh>}
     </group>
   )
 }

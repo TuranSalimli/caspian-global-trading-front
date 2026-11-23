@@ -7,7 +7,7 @@ import { usePage } from '../../hooks/usePage'
 import { useReveal } from '../../hooks/useReveal'
 import useTranslation from '../../hooks/useTranslation'
 import { useApp } from '../../context/AppContext'
-import { formatVolume, SERIES, type Bottle, type BottleVariant } from '../../data/products'
+import { bottleName, formatVolume, type Bottle, type BottleVariant } from '../../data/products'
 import { silhouettePath, specFor } from '../../lib/bottle-profile'
 import type { ClosureKey } from '../../components/Bottle3D/presets'
 import TransitionLink from '../../components/TransitionLink/transition-link.component'
@@ -21,6 +21,7 @@ const ProductViewer = lazy(() => import('./components/ProductViewer/product-view
 
 function closureFor(v: BottleVariant, b: Bottle): ClosureKey {
   const f = (v.finish ?? '').toLowerCase()
+  if (b.series === 'sarab') return f.includes('screw') ? 'screw' : 'none'
   if (f.includes('camus') || f.includes('ş')) return 'camus'
   if (f.includes('gpi') || f.includes('vint') || f.includes('(b)')) return 'screw'
   return b.series === 'premium' ? 'camus' : 'screw'
@@ -28,9 +29,9 @@ function closureFor(v: BottleVariant, b: Bottle): ClosureKey {
 
 export default function ProductPage() {
   const { slug } = useParams()
-  const { bottles } = useApp()
+  const { bottles, catalogReady } = useApp()
   const bottle = bottles.find((b) => b.slug === slug)
-  if (!bottle) return <NotFoundPage />
+  if (!bottle) return catalogReady ? <NotFoundPage /> : <div className="page-fallback" />
   return <ProductView key={bottle.id} bottle={bottle} />
 }
 
@@ -42,7 +43,9 @@ function ProductView({ bottle }: { bottle: Bottle }) {
   const [params] = useSearchParams()
   const { bottles, openInStudio, requestQuote } = useApp()
   const [webgl] = useState(() => hasWebGL())
-  const [view, setView] = useState<'3d' | 'photo'>(() => (webgl && params.get('view') !== 'photo' ? '3d' : 'photo'))
+  const can3d = webgl && bottle.has3d
+  const [view, setView] = useState<'3d' | 'photo' | 'drawing'>(() => (can3d && params.get('view') !== 'photo' ? '3d' : 'photo'))
+  const name = bottleName(bottle)
   const [vi, setVi] = useState(() => Math.max(0, bottle.variants.findIndex((v) => v.capacity === 700)))
   const [imgOk, setImgOk] = useState(!!bottle.image)
   const v = bottle.variants[vi] ?? bottle.variants[0]
@@ -50,18 +53,22 @@ function ProductView({ bottle }: { bottle: Bottle }) {
   const spec = useMemo(() => specFor(bottle, v), [bottle, v])
   const est = spec.estimated
   const dims = { height: spec.height, diameter: spec.diameter }
-  const cols = (['height', 'weight', 'diameter', 'neck', 'finish'] as const).filter((k) => bottle.variants.some((x) => x[k]))
-  const related = bottles.filter((b) => b.series === bottle.series && b.id !== bottle.id).slice(0, 4)
-  const series = SERIES[bottle.series]
-  usePage(`${bottle.name} — ${series.title}`, `${bottle.name}: ${bottle.variants.map((x) => formatVolume(x.capacity)).join(', ')} şüşə butulka. ${series.text}`)
+  const cols = (['height', 'weight', 'diameter', 'size', 'fill', 'neck', 'finish'] as const).filter((k) => bottle.variants.some((x) => x[k]))
+  const wide = bottle.series === 'katalog' || bottle.series === 'sarab'
+  const related = bottles.filter((b) => (wide ? b.cat === bottle.cat : b.series === bottle.series) && b.id !== bottle.id).slice(0, 4)
+  const series = { title: wide ? t.cats[bottle.cat] : t.series[bottle.series].title, text: t.series[bottle.series].text }
+  usePage(`${name} — ${series.title}`, `${name}: ${bottle.variants.map((x) => formatVolume(x.capacity)).join(', ')}. ${series.text}`)
   useReveal(ref)
 
+  const mm = t.common.mm
   const facts = [
-    { k: c.table.height, v: v.height ? `${v.height}` : `≈${Math.round(dims.height)}`, u: 'mm' },
-    { k: c.table.diameter, v: v.diameter ? `${v.diameter}` : `≈${Math.round(dims.diameter)}`, u: 'mm' },
-    ...(v.weight ? [{ k: c.table.weight, v: `${v.weight}`, u: 'q' }] : []),
-    ...(v.neck ? [{ k: c.table.neck, v: v.neck, u: 'mm' }] : []),
+    ...(v.height || bottle.has3d ? [{ k: c.table.height, v: v.height ? `${v.height}` : `≈${Math.round(dims.height)}`, u: mm }] : []),
+    ...(v.size ? [{ k: c.table.size, v: v.size, u: mm }] : v.diameter || bottle.has3d ? [{ k: c.table.diameter, v: v.diameter ? `${v.diameter}` : `≈${Math.round(dims.diameter)}`, u: mm }] : []),
+    ...(v.weight ? [{ k: c.table.weight, v: `${v.weight}`, u: t.common.g }] : []),
+    ...(v.fill ? [{ k: c.table.fill, v: `${v.fill}`, u: mm }] : []),
+    ...(v.neck ? [{ k: c.table.neck, v: v.neck, u: mm }] : []),
     ...(v.finish ? [{ k: c.table.finish, v: v.finish, u: '' }] : []),
+    ...(bottle.code ? [{ k: p.code, v: bottle.code, u: '' }] : []),
   ]
 
   useGSAP(() => {
@@ -89,19 +96,23 @@ function ProductView({ bottle }: { bottle: Bottle }) {
         <div className="wrap pd-grid">
           <div className="pd-view">
             <div className="pd-switch" role="tablist">
-              {webgl && <button type="button" role="tab" aria-selected={view === '3d'} onClick={() => setView('3d')}><Cube size={15} />{p.model3d}</button>}
+              {can3d && <button type="button" role="tab" aria-selected={view === '3d'} onClick={() => setView('3d')}><Cube size={15} />{p.model3d}</button>}
               <button type="button" role="tab" aria-selected={view === 'photo'} onClick={() => setView('photo')}>{p.photo}</button>
+              {bottle.drawing && <button type="button" role="tab" aria-selected={view === 'drawing'} onClick={() => setView('drawing')}>{p.drawing}</button>}
             </div>
+            {!bottle.has3d && <p className="pd-soon"><Cube size={14} />{p.no3d}</p>}
             {view === '3d' ? (
               <>
                 <svg className="pd-sil" viewBox="0 0 100 220" aria-hidden="true"><path d={silhouette} /></svg>
                 <Suspense fallback={null}>
-                  <ProductViewer spec={spec} closure={closureFor(v, bottle)} label={`${bottle.name} 3D`} />
+                  <ProductViewer spec={spec} closure={closureFor(v, bottle)} glass={bottle.glass} label={`${name} 3D`} />
                 </Suspense>
                 <p className="pd-hint"><Drag size={15} />{t.studio.hint}</p>
               </>
+            ) : view === 'drawing' && bottle.drawing ? (
+              <img className="pd-photo pd-drawing" src={bottle.drawing} alt={`${name} — ${p.drawing}`} referrerPolicy="no-referrer" />
             ) : imgOk ? (
-              <img className="pd-photo" src={bottle.image} alt={bottle.name} referrerPolicy="no-referrer" onError={() => setImgOk(false)} />
+              <img className="pd-photo" src={bottle.image} alt={name} referrerPolicy="no-referrer" onError={() => setImgOk(false)} />
             ) : (
               <svg className="pd-sil pd-sil-static" viewBox="0 0 100 220" aria-hidden="true"><path d={silhouette} /></svg>
             )}
@@ -110,11 +121,11 @@ function ProductView({ bottle }: { bottle: Bottle }) {
           <div className="pd-in">
             <nav className="pd-crumbs" aria-label="Breadcrumb">
               <TransitionLink to="/mehsullar">{t.pages.products.title}</TransitionLink>
-              <TransitionLink to="/mehsullar/butulkalar">{c.tabs.bottles}</TransitionLink>
-              <b>{bottle.name}</b>
+              <TransitionLink to={wide ? `/mehsullar/butulkalar?kat=${bottle.cat}` : '/mehsullar/butulkalar'}>{wide ? t.cats[bottle.cat] : c.tabs.bottles}</TransitionLink>
+              <b>{name}</b>
             </nav>
             <span className="pd-series">{series.title}</span>
-            <h1 className="pd-title">{bottle.name}</h1>
+            <h1 className={`pd-title${name.length > 14 ? ' pd-title-long' : ''}`}>{name}</h1>
             <p className="pd-text">{series.text}</p>
 
             <div className="pd-vols" role="radiogroup" aria-label={p.volume}>
@@ -128,15 +139,18 @@ function ProductView({ bottle }: { bottle: Bottle }) {
                 <div key={f.k} className="pd-fact"><dt>{f.k}</dt><dd><b>{f.v}</b>{f.u && <span>{f.u}</span>}</dd></div>
               ))}
             </dl>
-            {est && <p className="pd-note">{p.estimated}</p>}
+            {est && bottle.has3d && <p className="pd-note">{p.estimated}</p>}
+            {!!bottle.colors?.length && (
+              <div className="pd-colors"><span>{p.colors}</span>{bottle.colors.map((x) => <i key={x} style={{ background: x }} />)}</div>
+            )}
 
             <ul className="pd-features">
               {p.features.map((f) => <li key={f}><Check />{f}</li>)}
             </ul>
 
             <div className="pd-actions">
-              <button type="button" className="btn btn-sky btn-lg" onClick={() => requestQuote(`Məhsul: ${bottle.name} (${series.title}) — ${formatVolume(v.capacity)}`)}>{p.quote}<Arrow /></button>
-              <button type="button" className="btn btn-ghost btn-lg" onClick={() => openInStudio(bottle.id, v.capacity)}><Cube />{p.configure}</button>
+              <button type="button" className="btn btn-sky btn-lg" onClick={() => requestQuote(`${c.item}: ${name}${bottle.code ? ` (№ ${bottle.code})` : ''} — ${series.title} — ${formatVolume(v.capacity)}`)}>{p.quote}<Arrow /></button>
+              {bottle.has3d && <button type="button" className="btn btn-ghost btn-lg" onClick={() => openInStudio(bottle.id, v.capacity)}><Cube />{p.configure}</button>}
             </div>
           </div>
         </div>
@@ -154,7 +168,7 @@ function ProductView({ bottle }: { bottle: Bottle }) {
               <button type="button" key={`${x.capacity}-${i}`} className="pd-tr" role="row" aria-pressed={i === vi} onClick={() => { setVi(i); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
                 <span role="cell"><b>{formatVolume(x.capacity)}</b></span>
                 {cols.map((k) => (
-                  <span key={k} role="cell">{x[k] ?? '—'}{x[k] && (k === 'height' || k === 'diameter') ? ' mm' : x[k] && k === 'weight' ? ' q' : ''}</span>
+                  <span key={k} role="cell">{x[k] ?? '—'}{x[k] && (k === 'height' || k === 'diameter' || k === 'fill' || k === 'size') ? ` ${mm}` : x[k] && k === 'weight' ? ` ${t.common.g}` : ''}</span>
                 ))}
               </button>
             ))}
@@ -163,8 +177,8 @@ function ProductView({ bottle }: { bottle: Bottle }) {
           {related.length > 0 && (
             <>
               <div className="pd-rel-head" data-reveal>
-                <h2 className="h-md">{p.related}</h2>
-                <TransitionLink to={`/mehsullar/butulkalar?seriya=${bottle.series}`} className="btn btn-line">{p.back}<Arrow /></TransitionLink>
+                <h2 className="h-md">{wide ? p.relatedCat : p.related}</h2>
+                <TransitionLink to={wide ? `/mehsullar/butulkalar?kat=${bottle.cat}` : `/mehsullar/butulkalar?seriya=${bottle.series}`} className="btn btn-line">{p.back}<Arrow /></TransitionLink>
               </div>
               <div className="cat-grid" data-stagger>
                 {related.map((b) => <ProductCard key={b.id} bottle={b} />)}

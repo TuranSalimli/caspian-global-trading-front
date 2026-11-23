@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { gsap } from '../../lib/gsap'
 import useTranslation from '../../hooks/useTranslation'
 import { useApp } from '../../context/AppContext'
-import { formatVolume, range, SERIES, type Bottle } from '../../data/products'
+import { bottleName, formatVolume, range, type Bottle } from '../../data/products'
 import { silhouettePath, specFor } from '../../lib/bottle-profile'
 import TransitionLink from '../TransitionLink/transition-link.component'
 import { Cube } from '../Icons/icons.component'
@@ -16,7 +16,8 @@ export const productUrl = (b: Bottle) => `/mehsullar/butulkalar/${b.slug}`
  */
 export default function ProductCard({ bottle, priority = false, rank }: { bottle: Bottle; priority?: boolean; rank?: number }) {
   const t = useTranslation()
-  const { openInStudio } = useApp()
+  const { openInStudio, requestQuote } = useApp()
+  const name = bottleName(bottle)
   const ref = useRef<HTMLElement>(null)
   const [broken, setBroken] = useState(!bottle.image)
   const v = bottle.variants
@@ -57,35 +58,45 @@ export default function ProductCard({ bottle, priority = false, rank }: { bottle
 
   return (
     <article className="pc" ref={ref}>
-      <TransitionLink to={url} className="pc-img" aria-label={`${bottle.name} — ${t.common.more}`}>
+      <TransitionLink to={url} className="pc-img" aria-label={`${name} — ${t.common.more}`}>
         {broken ? (
           <svg viewBox="0 0 100 200" aria-hidden="true">
             <path d={silhouettePath(specFor(bottle, dims ?? v[0]), 100, 200)} />
           </svg>
         ) : (
-          <img src={bottle.image} alt={bottle.name} width={400} height={460} loading={priority ? 'eager' : 'lazy'} decoding="async"
+          <img src={bottle.image} alt={name} width={400} height={460} loading={priority ? 'eager' : 'lazy'} decoding="async"
             referrerPolicy="no-referrer" onError={() => setBroken(true)} />
         )}
-        <span className="pc-series">{SERIES[bottle.series].title.split(' ')[0]}</span>
-        {rank !== undefined && <span className="pc-rank" aria-label={`${rank}-ci yer`}>#{String(rank).padStart(2, '0')}</span>}
+        <span className="pc-series">{bottle.series === 'katalog' || bottle.series === 'sarab' ? t.cats[bottle.cat] : t.series[bottle.series].title.split(' ')[0]}</span>
+        {bottle.has3d && rank === undefined && <span className="pc-3d" aria-label={t.product.model3d}>3D</span>}
+        {rank !== undefined && <span className="pc-rank" aria-label={`#${rank} ${t.meta.rank}`}>#{String(rank).padStart(2, '0')}</span>}
         <span className="pc-shine" aria-hidden="true" />
       </TransitionLink>
       <div className="pc-body">
-        <h3><TransitionLink to={url}>{bottle.name}</TransitionLink></h3>
+        <h3><TransitionLink to={url}>{name}</TransitionLink></h3>
+        {bottle.code && <small className="pc-code">№ {bottle.code}</small>}
         <div className="pc-vols">
           {v.map((x, i) => <span key={`${x.capacity}-${i}`}>{formatVolume(x.capacity)}</span>)}
         </div>
         <dl className="pc-specs">
           {height && <div><dt>↕</dt><dd>{height} mm</dd></div>}
           {diam && <div><dt>⌀</dt><dd>{diam} mm</dd></div>}
-          {weight && <div><dt>⚖</dt><dd>{weight} q</dd></div>}
+          {weight && <div><dt>⚖</dt><dd>{weight} {t.common.g}</dd></div>}
           {!diam && neck && <div><dt>◎</dt><dd>{neck} mm</dd></div>}
           {finish && <div><dt>⊤</dt><dd>{finish}</dd></div>}
         </dl>
-        <div className="pc-actions">
-          <TransitionLink to={`${url}?view=3d`} className="pc-btn"><Cube size={16} />{t.catalog.view3d}</TransitionLink>
-          <button type="button" className="pc-btn pc-btn-ghost" onClick={() => openInStudio(bottle.id)}>{t.catalog.openStudio}</button>
-        </div>
+        {bottle.has3d ? (
+          <div className="pc-actions">
+            <TransitionLink to={`${url}?view=3d`} className="pc-btn"><Cube size={16} />{t.catalog.view3d}</TransitionLink>
+            <button type="button" className="pc-btn pc-btn-ghost" onClick={() => openInStudio(bottle.id)}>{t.catalog.openStudio}</button>
+          </div>
+        ) : (
+          <div className="pc-actions">
+            <TransitionLink to={url} className="pc-btn">{t.common.more}</TransitionLink>
+            <button type="button" className="pc-btn pc-btn-ghost"
+              onClick={() => requestQuote(`${t.catalog.item}: ${name}${bottle.code ? ` (№ ${bottle.code})` : ''} — ${v.map((x) => formatVolume(x.capacity)).join(', ')}`)}>{t.common.quote}</button>
+          </div>
+        )}
       </div>
     </article>
   )

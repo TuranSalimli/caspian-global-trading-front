@@ -48,3 +48,11 @@
   color: transparent; -webkit-text-stroke: 1px var(--ocean);
 }
 .pc:first-child .pc-rank, .fe-item:first-child .pc-rank { color: var(--navy); -webkit-text-stroke: 0; }
+
+.pc-3d {
+  position: absolute; right: 14px; top: 14px; padding: 4px 9px; border-radius: 999px; background: var(--navy); color: #fff;
+  font-size: 11px; font-weight: 600; letter-spacing: .1em;
+}
+.pc-code { margin-top: -8px; font-size: 12.5px; color: var(--paper-muted); letter-spacing: .02em; }
+.pc-actions .pc-btn { flex: 1 1 auto; }
+.pc-series { max-width: calc(100% - 78px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

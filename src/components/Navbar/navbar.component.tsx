@@ -5,6 +5,7 @@ import { useMagnetic } from '../../hooks/useMagnetic'
 import useTranslation from '../../hooks/useTranslation'
 import Logo from '../Logo/logo.component'
 import TransitionLink from '../TransitionLink/transition-link.component'
+import LangSwitch from '../LangSwitch/lang-switch.component'
 import './navbar.css'
 
 export default function NavbarComponent() {
@@ -58,6 +59,7 @@ export default function NavbarComponent() {
           ))}
         </nav>
         <div className="hdr-right">
+          <LangSwitch />
           <TransitionLink className="btn btn-sky btn-sm hdr-cta" to="/elaqe" ref={ctaRef}>{t.common.quote}</TransitionLink>
           <button className="burger" type="button" aria-label={t.common.menu} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             <span /><span />
@@ -70,6 +72,7 @@ export default function NavbarComponent() {
             <small>0{i + 1}</small>{n.label}
           </TransitionLink>
         ))}
+        <LangSwitch className="lang-m" />
       </nav>
     </header>
   )

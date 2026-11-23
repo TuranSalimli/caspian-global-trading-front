@@ -1,3 +1,4 @@
+import useTranslation from '../../../../hooks/useTranslation'
 import { useRef, type MutableRefObject, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -38,8 +39,9 @@ function HeroRig({ motion, children }: { motion: MutableRefObject<HeroMotion>; c
 
 /** Ayrıca chunk: hero mətni three.js yüklənməsini gözləmədən görünür */
 export default function HeroScene({ motion }: { motion: MutableRefObject<HeroMotion> }) {
+  const t = useTranslation()
   return (
-    <BottleStage distance={8.4} fov={28} label="3D şüşə butulka — HILL 0,7 L" backdrop="hero" sparkles>
+    <BottleStage distance={8.4} fov={28} label={t.meta.heroModel} backdrop="hero" sparkles>
       <HeroRig motion={motion}>
         <BottleModel spec={HILL} motion={motion} glass="extraflint" closure="camus"
           liquid="cognac" label="noir" brand="CASPIAN" sub="premium cognac · 0,7 L" wax="#5e0f1f" />

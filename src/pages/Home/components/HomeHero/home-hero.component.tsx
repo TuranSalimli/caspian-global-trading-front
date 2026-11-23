@@ -158,7 +158,7 @@ export default function HomeHeroComponent() {
             ))}
           </div>
           <div className="hero-final">
-            <p>Real ölçülər. Real material.<br />İstənilən konfiqurasiya.</p>
+            <p>{t.meta.heroNote[0]}<br />{t.meta.heroNote[1]}</p>
             <TransitionLink className="btn btn-sky" to="/studio"><Cube />{t.hero.ctaStudio}</TransitionLink>
           </div>
         </div>

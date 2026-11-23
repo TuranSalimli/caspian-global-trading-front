@@ -5,7 +5,10 @@ import type { StudioConfig } from '../components/Bottle3D/presets'
 import { useTransition } from './TransitionContext'
 
 type AppState = {
+  /** bütün məhsullar: əsas 90 model (canlı API / ehtiyat) + geniş kataloq */
   bottles: Bottle[]
+  /** geniş kataloq yüklənib? (ayrıca chunk — ilk yükləməni yüngül saxlayır) */
+  catalogReady: boolean
   live: boolean
   config: StudioConfig
   setConfig: (patch: Partial<StudioConfig>) => void
@@ -35,7 +38,13 @@ export const DEFAULT_CONFIG: StudioConfig = {
 const Ctx = createContext<AppState | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [bottles, setBottles] = useState<Bottle[]>(fallbackBottles)
+  const [base, setBottles] = useState<Bottle[]>(fallbackBottles)
+  const [extra, setExtra] = useState<Bottle[] | null>(null)
+  const bottles = useMemo(() => (extra ? [...base, ...extra] : base), [base, extra])
+  useEffect(() => {
+    import('../data/catalog').then((m) => setExtra(m.catalogBottles)).catch(() => setExtra([]))
+  }, [])
+  const catalogReady = extra !== null
   const [live, setLive] = useState(false)
   const [config, setCfg] = useState<StudioConfig>(DEFAULT_CONFIG)
   const [attachment, setAttachment] = useState('')
@@ -56,7 +65,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const openInStudio = useCallback((bottleId: number, capacity?: number) => {
     const b = bottles.find((x) => x.id === bottleId)
     const cap = capacity ?? b?.variants.find((v) => v.capacity === 700)?.capacity ?? b?.variants[0]?.capacity ?? 500
-    setCfg((c) => ({ ...c, bottleId, capacity: cap }))
+    // şərab/şampan modelləri öz şüşə rəngi ilə, qapaqsız açılır (fotodakı kimi)
+    setCfg((c) => ({ ...c, bottleId, capacity: cap, ...(b?.glass ? { glass: b.glass, closure: 'none' as const, liquid: 'wine' as const } : {}) }))
     go(`/studio${b ? `?model=${b.slug}` : ''}`)
   }, [bottles, go])
 
@@ -72,8 +82,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const clearAttachment = useCallback(() => setAttachment(''), [])
 
   const value = useMemo(
-    () => ({ bottles, live, config, setConfig, resetConfig, openInStudio, pickWax, attachment, requestQuote, clearAttachment }),
-    [bottles, live, config, setConfig, resetConfig, openInStudio, pickWax, attachment, requestQuote, clearAttachment],
+    () => ({ bottles, catalogReady, live, config, setConfig, resetConfig, openInStudio, pickWax, attachment, requestQuote, clearAttachment }),
+    [bottles, catalogReady, live, config, setConfig, resetConfig, openInStudio, pickWax, attachment, requestQuote, clearAttachment],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

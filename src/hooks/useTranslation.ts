@@ -1,9 +1,7 @@
-import { defaultLanguage, translations, type Language } from '../i18n'
+import { translations } from '../i18n'
+import { useLang } from '../context/LanguageContext'
 
-/**
- * Cari dilin mətnlərini qaytarır. Hazırda yalnız AZ var;
- * yeni dil əlavə olunanda dili burada (məs. URL-dən) seçmək kifayətdir.
- */
-const useTranslation = (lang: Language = defaultLanguage) => translations[lang] ?? translations[defaultLanguage]
+/** Cari dilin mətnləri (AZ / EN / RU). Dil naviqasiyadakı dil seçicisindən dəyişir. */
+const useTranslation = () => translations[useLang().lang]
 
 export default useTranslation

@@ -11,6 +11,8 @@ const contact = {
 }
 
 export const az = {
+  lang: { label: 'Dil', name: 'Azərbaycan' },
+  meta: { site: 'Premium Şüşə Qablaşdırma Həlləri', intro: 'Premium şüşə qablaşdırma', statsAria: 'Rəqəmlərlə', heroModel: '3D şüşə butulka — HILL 0,7 L', heroNote: ['Real ölçülər. Real material.', 'İstənilən konfiqurasiya.'], countries: '50+ ölkə', rank: 'yer' },
   nav: [
     { to: '/', label: 'Ana səhifə' },
     { to: '/mehsullar', label: 'Məhsullar' },
@@ -67,7 +69,7 @@ export const az = {
   },
 
   stats: [
-    { value: 90, suffix: '', label: 'şüşə butulka modeli' },
+    { value: 350, suffix: '+', label: 'butulka və banka modeli' },
     { value: 13, suffix: '', label: 'bağlama həlli' },
     { value: 71, suffix: '', label: 'möhür mumu rəngi' },
     { value: 50, suffix: '+', label: 'ixrac ölkəsi' },
@@ -97,25 +99,53 @@ export const az = {
     cta: 'Bu konfiqurasiya üçün təklif al',
     reset: 'Sıfırla',
     series: 'Seriya',
+    summary: { title: '3D Studio konfiqurasiyası:', model: 'Model', glass: 'Şüşə', closure: 'Bağlama', liquid: 'Maye', label: 'Etiket', brand: 'Brend', wax: 'Mum möhür' },
+  },
+
+  series: {
+    premium: { title: 'Premium seriya', text: 'Dizayner formaları, qalın dib və ağır şüşə — araq, konyak və likör brendləri üçün.' },
+    standart: { title: 'Standart seriya', text: 'Camus, GPI və vintli vencli universal formalar. Sürətli tədarük.' },
+    klassik: { title: 'Klassik seriya', text: 'Sınaqdan keçmiş, geniş yayılmış formalar — sərfəli seriya istehsalı.' },
+    sarab: { title: 'Şərab və şampan', text: 'Bordo, burqund, reyn və şampan formaları — real ölçülərlə 3D modeli ilə.' },
+    katalog: { title: 'Kataloq', text: 'Geniş çeşid: şərab, şampan, araq, pivə, su, şirə və yağ butulkaları, bankalar.' },
+  },
+
+  cats: {
+    all: 'Hamısı', spirits: 'Spirtli içkilər', vodka: 'Araq', wine: 'Şərab', champagne: 'Şampan və köpüklü şərab', cognac: 'Konyak',
+    beer: 'Pivə', soft: 'Alkoqolsuz içkilər', water: 'Mineral su', milk: 'Süd', oil: 'Zeytun yağı', jars: 'Bankalar', pharma: 'Əczaçılıq qabları',
+  },
+
+  presets: {
+    glass: { flint: 'Flint (şəffaf)', extraflint: 'Ekstra-flint', green: 'Yaşıl', olive: 'Zeytun yaşılı', amber: 'Kəhrəba', cobalt: 'Kobalt', smoke: 'Füme', frost: 'Mat (frost)' },
+    closure: { camus: 'Camus T-tıxac (qara)', camusWood: 'Camus T-tıxac (taxta)', screw: 'Alüminium vint qapaq', guala: '«Guala» dozatorlu qapaq', none: 'Qapaqsız' },
+    closureShort: { camus: 'Camus qara', camusWood: 'Camus taxta', screw: 'Vint qapaq', guala: 'Guala', none: 'Yoxdur' },
+    liquid: { none: 'Boş', vodka: 'Araq', cognac: 'Konyak', wine: 'Şərab', gin: 'Cin' },
+    label: { ivory: 'Fil sümüyü', noir: 'Qara', navy: 'Xəzər göyü', none: 'Etiketsiz' },
   },
 
   catalog: {
     eyebrow: 'Kataloq',
     title: 'Məhsullar',
     text: 'Bütün məhsullar real texniki göstəricilərlə. İstənilən butulkanı 3D-də fırladın və ya birbaşa Studioda konfiqurasiya edin.',
-    tabs: { bottles: 'Şüşə butulkalar', closures: 'Qapaqlar', labels: 'Etiketlər', wax: 'Möhür mumu' },
-    search: 'Model axtar…',
+    tabs: { bottles: 'Butulka və bankalar', closures: 'Qapaqlar', labels: 'Etiketlər', wax: 'Möhür mumu' },
+    search: 'Ad və ya kod üzrə axtar…',
+    categories: 'Kateqoriyalar',
+    allVolumes: 'İstənilən həcm',
+    sortLabel: 'Sıralama',
+    only3d: 'Yalnız 3D modellər',
+    note: 'Ölçülər məlumat xarakterlidir və toleranslara malikdir. Dəqiqləşdirmək üçün bizimlə əlaqə saxlayın.',
+    item: 'Məhsul',
     volume: 'Həcm',
     series: 'Seriya',
-    sort: { default: 'Standart sıra', height: 'Hündürlüyə görə', volume: 'Həcmə görə' },
+    sort: { default: 'Kateqoriyaya görə', name: 'Ada görə', volume: 'Həcm: artan', volumeDesc: 'Həcm: azalan', height: 'Hündürlüyə görə' },
     view3d: '3D bax',
     openStudio: 'Studioda aç',
     empty: 'Bu filtrə uyğun məhsul tapılmadı.',
     reset: 'Filtrləri sıfırla',
-    found: 'model',
+    found: 'məhsul tapıldı',
     waxText: 'Möhür mumu butulkanı əsl sənət əsərinə çevirir. Rəngin üzərinə klikləyin — Studioda dərhal butulkanın üzərində görəcəksiniz.',
     pearl: 'Sədəfli',
-    table: { volume: 'Həcm', height: 'Hündürlük', weight: 'Çəki', diameter: 'Diametr', neck: 'Boğaz', finish: 'Venc' },
+    table: { volume: 'Həcm', height: 'Hündürlük', weight: 'Çəki', diameter: 'Diametr', neck: 'Boğaz', finish: 'Venc', fill: 'Dolum səviyyəsi', size: 'Ölçü' },
     modalPhoto: 'Foto',
     modal3d: '3D model',
     quoteFor: 'Bu məhsul üçün təklif al',
@@ -206,7 +236,7 @@ export const az = {
       title: 'Butulkanı sifarişdən\nəvvəl görün.',
       text: 'Forma, həcm, şüşə rəngi, qapaq, etiket və mum möhür — hamısını brauzerdə, real ölçülərlə yığın və hazır konfiqurasiyanı təklif sorğusuna çevirin.',
       cta: '3D Studionu aç',
-      points: ['90 model real ölçülərlə', '7 şüşə rəngi, 71 mum rəngi', 'Etiketdə öz brendinizin adı'],
+      points: ['96 model 3D-də real ölçülərlə', '8 şüşə rəngi, 71 mum rəngi', 'Etiketdə öz brendinizin adı'],
     },
   },
 
@@ -225,7 +255,12 @@ export const az = {
   },
 
   product: {
-    back: 'Bütün butulkalar',
+    back: 'Bütün məhsullar',
+    drawing: 'Çertyoj',
+    code: 'Kod',
+    colors: 'Şüşə rəngləri',
+    no3d: '3D versiya tezliklə — hələlik foto və texniki çertyoj.',
+    relatedCat: 'Bu kateqoriyadan digər modellər',
     specs: 'Texniki göstəricilər',
     volume: 'Həcm',
     related: 'Bu seriyadan digər modellər',

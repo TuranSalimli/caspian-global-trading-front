@@ -59,6 +59,8 @@ function mapProduct(p: ApiProduct, known: Map<number, Bottle>): Bottle | null {
     name: p.name,
     slug: prev?.slug ?? slugify(p.name),
     series,
+    cat: 'spirits',
+    has3d: true,
     image: p.image || prev?.image || '',
     shape: prev?.shape ?? guess,
     variants,

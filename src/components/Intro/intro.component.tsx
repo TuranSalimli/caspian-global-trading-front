@@ -1,3 +1,4 @@
+import useTranslation from '../../hooks/useTranslation'
 import { useRef, useState } from 'react'
 import { gsap, useGSAP, prefersReducedMotion } from '../../lib/gsap'
 import { introSeen, markIntroDone, rememberIntro } from '../../lib/intro'
@@ -10,6 +11,7 @@ import './intro.css'
  * hərflər dalğa kimi yığılır → parıltı xətti keçir → pərdə loqonun qanad bucağı ilə açılır.
  */
 export default function Intro() {
+  const t = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   const [show, setShow] = useState(() => !introSeen() && !prefersReducedMotion())
 
@@ -48,7 +50,7 @@ export default function Intro() {
         <Logo variant="light" decorative />
         <span className="intro-shine" />
       </div>
-      <p className="intro-cap">Premium şüşə qablaşdırma</p>
+      <p className="intro-cap">{t.meta.intro}</p>
     </div>
   )
 }

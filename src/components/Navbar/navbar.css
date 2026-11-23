@@ -47,3 +47,4 @@
 }
 @media (max-width: 380px) { .hdr-cta { display: none; } }
 .mnav a.is-active { color: var(--sky); }
+.mnav .lang { margin-top: 22px; align-self: flex-start; }

@@ -10,6 +10,8 @@ type TransitionState = {
   go: (to: string) => void
   /** Yeni səhifə render olunub — pərdəni qaldır */
   pageReady: () => void
+  /** Pərdə altında dəyişiklik (məs. dil dəyişmə): örtülür → fn → səhifə yenidən qurulur → açılır */
+  swap: (fn: () => void) => void
 }
 
 const Ctx = createContext<TransitionState | null>(null)
@@ -44,6 +46,16 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     })
   }, [navigate])
 
+  const swap = useCallback((fn: () => void) => {
+    if (busy.current) return
+    if (prefersReducedMotion()) { fn(); return }
+    busy.current = true
+    curtain.cover().then(() => {
+      covered.current = true
+      fn()
+    })
+  }, [])
+
   const pageReady = useCallback(() => {
     window.scrollTo(0, 0)
     // layout tam oturduqdan sonra triggerləri yenidən hesabla
@@ -61,7 +73,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  const value = useMemo(() => ({ go, pageReady }), [go, pageReady])
+  const value = useMemo(() => ({ go, pageReady, swap }), [go, pageReady, swap])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

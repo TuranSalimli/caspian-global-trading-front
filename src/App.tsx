@@ -5,6 +5,7 @@ import NavbarComponent from './components/Navbar/navbar.component'
 import PageTransitionComponent from './components/PageTransition/page-transition.component'
 import { FooterComponent } from './components/Footer/footer.component'
 import { Pages } from './lib/routes'
+import { useLang } from './context/LanguageContext'
 
 /**
  * SPA marşrutları:
@@ -15,11 +16,13 @@ import { Pages } from './lib/routes'
  *  /haqqimizda, /elaqe            Haqqımızda, Əlaqə
  */
 function App() {
+  const { lang } = useLang()
   return (
     <>
       <IntroComponent />
       <NavbarComponent />
-      <main>
+      {/* dil dəyişəndə səhifə pərdə altında yenidən qurulur (SplitText animasiyaları təzə mətnlə) */}
+      <main key={lang}>
         <Suspense fallback={<div className="page-fallback" />}>
           <Routes>
             <Route path="/" element={<Pages.home />} />

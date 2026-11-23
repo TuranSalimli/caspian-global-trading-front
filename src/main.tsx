@@ -8,10 +8,12 @@ import App from './App.tsx'
 import { ToastProvider } from './context/ToastContext.tsx'
 import { TransitionProvider } from './context/TransitionContext.tsx'
 import { AppProvider } from './context/AppContext.tsx'
+import { LanguageProvider } from './context/LanguageContext.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <LanguageProvider>
       <ToastProvider>
         <TransitionProvider>
           <AppProvider>
@@ -19,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
           </AppProvider>
         </TransitionProvider>
       </ToastProvider>
+      </LanguageProvider>
     </BrowserRouter>
   </StrictMode>,
 )

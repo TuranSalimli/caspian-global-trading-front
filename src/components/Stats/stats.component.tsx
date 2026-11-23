@@ -34,7 +34,7 @@ export default function StatsComponent() {
 
   const items = [...t.marquee, ...t.marquee]
   return (
-    <section className="stats" ref={ref} aria-label="Rəqəmlərlə">
+    <section className="stats" ref={ref} aria-label={t.meta.statsAria}>
       <div className="wrap st-grid">
         {stats.map((s) => (
           <div className="st-item" key={s.label}>

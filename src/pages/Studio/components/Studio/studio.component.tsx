@@ -3,19 +3,23 @@ import { useSearchParams } from 'react-router-dom'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { gsap, useGSAP } from '../../../../lib/gsap'
+import { useLang } from '../../../../context/LanguageContext'
+import { tx } from '../../../../i18n/current'
 import useTranslation from '../../../../hooks/useTranslation'
 import { useReveal } from '../../../../hooks/useReveal'
 import { useApp } from '../../../../context/AppContext'
 import BottleStage, { hasWebGL } from '../../../../components/Bottle3D/stage.component'
 import BottleModel from '../../../../components/Bottle3D/bottle-model.component'
-import OrbitView from '../../../../components/Bottle3D/orbit-view.component'
+import HandRotate from '../../../../components/Bottle3D/hand-rotate.component'
 import { CLOSURE, GLASS, LABEL, LIQUID, type ClosureKey, type GlassKey, type LabelKey, type LiquidKey } from '../../../../components/Bottle3D/presets'
 import { silhouettePath, specFor } from '../../../../lib/bottle-profile'
-import { formatVolume, SERIES, waxColors, type Series } from '../../../../data/products'
+import { formatVolume, waxColors, type Series } from '../../../../data/products'
 import { Arrow, Drag, Reset } from '../../../../components/Icons/icons.component'
 import './studio.css'
 
 const FLOOR = -1.78
+/** Studio-da yalnız 3D modeli olan seriyalar */
+const STUDIO_SERIES: Series[] = ['premium', 'standart', 'klassik', 'sarab']
 
 /** Model dəyişəndə yumşaq fırlanma + "nəfəs" animasiyası; boşda yavaş fırlanır */
 function Turntable({ swap, children }: { swap: string; children: ReactNode }) {
@@ -61,8 +65,12 @@ export default function StudioComponent() {
   useReveal(ref)
   const { bottles, config, setConfig, resetConfig, requestQuote } = useApp()
   const [webgl] = useState(() => hasWebGL())
-  const bottle = bottles.find((b) => b.id === config.bottleId) ?? bottles[0]
+  const bottle = bottles.find((b) => b.id === config.bottleId && b.has3d) ?? bottles[0]
   const [series, setSeries] = useState<Series>(bottle.series)
+  const lang = useLang().lang
+  const P = t.presets
+  const waxItem = waxColors.find((w) => w.hex === config.wax)
+  const waxLabel = waxItem ? `${tx(waxItem.name, lang)} · ${waxItem.code}` : config.waxName ?? config.wax ?? s.noWax
   const [allWax, setAllWax] = useState(false)
   useEffect(() => setSeries(bottle.series), [bottle.series])
 
@@ -70,7 +78,7 @@ export default function StudioComponent() {
   const [params] = useSearchParams()
   useEffect(() => {
     const m = bottles.find((b) => b.slug === params.get('model'))
-    if (m && m.id !== config.bottleId) setConfig({ bottleId: m.id, capacity: (m.variants.find((v) => v.capacity === config.capacity) ?? m.variants[0]).capacity })
+    if (m && m.has3d && m.id !== config.bottleId) setConfig({ bottleId: m.id, capacity: (m.variants.find((v) => v.capacity === config.capacity) ?? m.variants[0]).capacity, ...(m.glass ? { glass: m.glass, closure: 'none' as const } : {}) })
   }, [params, bottles]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const variant = bottle.variants.find((v) => v.capacity === config.capacity) ?? bottle.variants[0]
@@ -94,17 +102,17 @@ export default function StudioComponent() {
 
   const quote = () => {
     const lines = [
-      `3D Studio konfiqurasiyası:`,
-      `• Model: ${bottle.name} (${SERIES[bottle.series].title}) — ${formatVolume(variant.capacity)}`,
-      `• Şüşə: ${GLASS[config.glass].name}`,
-      `• Bağlama: ${CLOSURE[config.closure].name}`,
-      `• Etiket: ${LABEL[config.label].name}${config.label !== 'none' ? ` · "${config.brand}"` : ''}`,
-      `• Mum möhür: ${config.wax ? config.waxName ?? config.wax : s.noWax}`,
+      s.summary.title,
+      `• ${s.summary.model}: ${bottle.name} (${t.series[bottle.series].title}) — ${formatVolume(variant.capacity)}`,
+      `• ${s.summary.glass}: ${P.glass[config.glass]}`,
+      `• ${s.summary.closure}: ${P.closure[config.closure]}`,
+      `• ${s.summary.label}: ${P.label[config.label]}${config.label !== 'none' ? ` · "${config.brand}"` : ''}`,
+      `• ${s.summary.wax}: ${config.wax ? waxLabel : s.noWax}`,
     ]
     requestQuote(lines.join('\n'))
   }
 
-  const sub = `${LIQUID[config.liquid].name.toLowerCase()} · ${formatVolume(variant.capacity)}`.replace('boş', 'premium')
+  const sub = `${config.liquid === 'none' ? 'premium' : P.liquid[config.liquid].toLowerCase()} · ${formatVolume(variant.capacity)}`
   const readout = [
     { k: s.specs.height, v: Math.round(dims.height), u: t.common.mm },
     { k: s.specs.diameter, v: Math.round(dims.diameter), u: t.common.mm },
@@ -120,16 +128,17 @@ export default function StudioComponent() {
             {webgl ? (
               <Suspense fallback={null}>
                 <BottleStage distance={8.6} fov={26} backdrop="studio" label={`${bottle.name} — 3D model`}>
-                  <group position={[0, FLOOR, 0]}>
+                  <HandRotate pivotY={FLOOR + (spec.height * 0.01) / 2} floorY={FLOOR} shadowSize={spec.diameter * 0.01 * 2.6}>
+                    <group position={[0, FLOOR, 0]}>
                       <Turntable swap={swapKey}>
-                        <BottleModel spec={spec} center={false}
+                        <BottleModel spec={spec} center={false} shadow={false}
                           glass={config.glass} closure={config.closure} liquid={config.liquid} label={config.label}
                           brand={config.brand} sub={sub} wax={config.closure === 'none' ? null : config.wax}
                           pearlWax={!!config.waxName?.includes('.01')} />
                       </Turntable>
-                  </group>
+                    </group>
+                  </HandRotate>
                   <Ruler height={350} />
-                  <OrbitView targetY={FLOOR + (spec.height * 0.01) / 2} />
                 </BottleStage>
               </Suspense>
             ) : (
@@ -137,7 +146,7 @@ export default function StudioComponent() {
             )}
           </div>
           <div className="sd-badge">
-            <span className="sd-series">{SERIES[bottle.series].title}</span>
+            <span className="sd-series">{t.series[bottle.series].title}</span>
             <b>{bottle.name}</b>
             <span>{formatVolume(variant.capacity)}</span>
           </div>
@@ -157,9 +166,9 @@ export default function StudioComponent() {
           <fieldset className="sd-group">
             <legend>{s.model}</legend>
             <div className="sd-tabs" role="tablist">
-              {(Object.keys(SERIES) as Series[]).map((k) => (
+              {STUDIO_SERIES.map((k) => (
                 <button key={k} type="button" role="tab" aria-selected={series === k} onClick={() => setSeries(k)}>
-                  {SERIES[k].title.split(' ')[0]}
+                  {t.series[k].title.split(' ')[0]}
                 </button>
               ))}
             </div>
@@ -167,7 +176,7 @@ export default function StudioComponent() {
               {list.map((b) => {
                 return (
                   <button key={b.id} type="button" className="sd-model" aria-pressed={b.id === bottle.id}
-                    onClick={() => setConfig({ bottleId: b.id, capacity: (b.variants.find((v) => v.capacity === config.capacity) ?? b.variants[0]).capacity })}>
+                    onClick={() => setConfig({ bottleId: b.id, capacity: (b.variants.find((v) => v.capacity === config.capacity) ?? b.variants[0]).capacity, ...(b.glass ? { glass: b.glass, closure: 'none' as const } : {}) })}>
                     <svg viewBox="0 0 40 80" aria-hidden="true"><path d={silhouettePath(specFor(b, b.variants.find((v) => v.height) ?? b.variants[0]), 40, 80)} /></svg>
                     <span>{b.name}</span>
                   </button>
@@ -188,10 +197,10 @@ export default function StudioComponent() {
           </fieldset>
 
           <fieldset className="sd-group">
-            <legend>{s.glass} <em>{GLASS[config.glass].name}</em></legend>
+            <legend>{s.glass} <em>{P.glass[config.glass]}</em></legend>
             <div className="sd-row">
               {(Object.keys(GLASS) as GlassKey[]).map((k) => (
-                <button key={k} type="button" className="sd-swatch" aria-pressed={config.glass === k} aria-label={GLASS[k].name} title={GLASS[k].name}
+                <button key={k} type="button" className="sd-swatch" aria-pressed={config.glass === k} aria-label={P.glass[k]} title={P.glass[k]}
                   style={{ background: GLASS[k].swatch }} onClick={() => setConfig({ glass: k })} />
               ))}
             </div>
@@ -203,7 +212,7 @@ export default function StudioComponent() {
               <div className="sd-row">
                 {(Object.keys(CLOSURE) as ClosureKey[]).map((k) => (
                   <button key={k} type="button" className="chip" aria-pressed={config.closure === k} onClick={() => setConfig({ closure: k })}>
-                    {CLOSURE[k].short}
+                    {P.closureShort[k]}
                   </button>
                 ))}
               </div>
@@ -213,7 +222,7 @@ export default function StudioComponent() {
               <div className="sd-row">
                 {(Object.keys(LIQUID) as LiquidKey[]).map((k) => (
                   <button key={k} type="button" className="chip" aria-pressed={config.liquid === k} onClick={() => setConfig({ liquid: k })}>
-                    <i className="dot" style={{ background: k === 'none' ? 'transparent' : LIQUID[k].color }} />{LIQUID[k].name}
+                    <i className="dot" style={{ background: k === 'none' ? 'transparent' : LIQUID[k].color }} />{P.liquid[k]}
                   </button>
                 ))}
               </div>
@@ -225,7 +234,7 @@ export default function StudioComponent() {
             <div className="sd-row">
               {(Object.keys(LABEL) as LabelKey[]).map((k) => (
                 <button key={k} type="button" className="chip" aria-pressed={config.label === k} onClick={() => setConfig({ label: k })}>
-                  {k !== 'none' && <i className="dot" style={{ background: LABEL[k].bg, boxShadow: `inset 0 0 0 2px ${LABEL[k].accent}` }} />}{LABEL[k].name}
+                  {k !== 'none' && <i className="dot" style={{ background: LABEL[k].bg, boxShadow: `inset 0 0 0 2px ${LABEL[k].accent}` }} />}{P.label[k]}
                 </button>
               ))}
             </div>
@@ -237,13 +246,13 @@ export default function StudioComponent() {
           </fieldset>
 
           <fieldset className="sd-group">
-            <legend>{s.wax} <em>{config.wax ? config.waxName : s.noWax}</em></legend>
+            <legend>{s.wax} <em>{config.wax ? waxLabel : s.noWax}</em></legend>
             <div className="sd-wax">
               <button type="button" className="sd-wx none" aria-pressed={!config.wax} aria-label={s.noWax} onClick={() => setConfig({ wax: null, waxName: undefined })} />
               {waxList.map((w) => (
                 <button key={w.id} type="button" className={`sd-wx${w.pearl ? ' pearl' : ''}`} aria-pressed={config.wax === w.hex}
-                  title={`${w.name} · ${w.code}`} aria-label={w.name} style={{ background: w.hex }}
-                  onClick={() => setConfig({ wax: w.hex, waxName: `${w.name} · ${w.code}`, closure: config.closure === 'none' ? 'camus' : config.closure })} />
+                  title={`${tx(w.name, lang)} · ${w.code}`} aria-label={tx(w.name, lang)} style={{ background: w.hex }}
+                  onClick={() => setConfig({ wax: w.hex, waxName: `${tx(w.name, 'az')} · ${w.code}`, closure: config.closure === 'none' ? 'camus' : config.closure })} />
               ))}
               {!allWax && <button type="button" className="sd-more" onClick={() => setAllWax(true)}>{s.allWax}</button>}
             </div>

@@ -82,7 +82,7 @@ export default function ProcessComponent() {
             </div>
             <div className="pr-ship">
               <svg viewBox="0 0 120 80"><path d="M6 50h70V20H6zM76 32h22l14 14v4H76M24 60a7 7 0 1 0 0-.1M92 60a7 7 0 1 0 0-.1" /></svg>
-              <span>50+ ölkə</span>
+              <span>{t.meta.countries}</span>
             </div>
           </div>
           <div className="pr-track">
