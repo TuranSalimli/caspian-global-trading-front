@@ -187,6 +187,54 @@ export function getShadowTexture() {
   return shadowTex
 }
 
+/* ---------------------------------------------------- maye effektləri */
+
+/** Maye: mərkəzdən işıq keçir (parlaq, isti), kənarlarda qalın qat — tünd və sıx. Real içki kimi dərinlik verir. */
+function liquidCompile(glow: number) {
+  return (sh: THREE.WebGLProgramParametersWithUniforms) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `float lqF = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+      outgoingLight *= mix(1.05, 0.32, pow(lqF, 1.2));
+      outgoingLight += diffuseColor.rgb * ${glow.toFixed(2)} * (1.0 - lqF);
+      diffuseColor.a = mix(diffuseColor.a, 1.0, pow(lqF, 2.0) * 0.55);
+      #include <opaque_fragment>`,
+    )
+  }
+}
+
+/** Tökülən axın: yuxarıdan aşağı axan parlaq zolaqlar, kənarlarda işıq, yüngül dalğalanma */
+const STREAM_VERT = `
+uniform float uTime; uniform float uH;
+varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+void main() {
+  vUv = uv;
+  vec3 p = position;
+  float w = (1.0 - uv.y);
+  p.x += sin(uv.y * uH * 6.0 + uTime * 11.0) * 0.006 * w;
+  p.z += cos(uv.y * uH * 5.0 + uTime * 9.0) * 0.005 * w;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vN = normalize(normalMatrix * normal);
+  vV = normalize(-mv.xyz);
+  gl_Position = projectionMatrix * mv;
+}`
+const STREAM_FRAG = `
+uniform float uTime; uniform float uH; uniform vec3 uColor; uniform float uOpacity;
+varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+void main() {
+  float fr = 1.0 - abs(dot(vN, vV));
+  float flow = sin(vUv.y * uH * 55.0 + uTime * 30.0) * 0.5 + 0.5;
+  float streak = smoothstep(0.8, 1.0, flow) * (1.0 - fr);
+  vec3 c = uColor * (0.85 + 0.45 * (1.0 - fr)) * (1.0 + streak * 0.18) + pow(fr, 3.0) * 0.25;
+  float a = uOpacity * (0.82 + 0.18 * fr);
+  // yuxarı ucu yumşaq görünür (kadrdan kənardan gəlir)
+  a *= smoothstep(1.0, 0.86, vUv.y);
+  gl_FragColor = vec4(c, a);
+  #include <colorspace_fragment>
+}`
+
+const BUBBLES = 34
+
 /* ---------------------------------------------------- model */
 
 export default function BottleModel({
@@ -237,7 +285,12 @@ export default function BottleModel({
   const labelMesh = useRef<THREE.Mesh>(null)
   const waxRef = useRef<THREE.Mesh>(null)
   const streamRef = useRef<THREE.Mesh>(null)
-  const streamMat = useRef<THREE.MeshPhysicalMaterial>(null)
+  const streamUni = useMemo(() => ({ uTime: { value: 0 }, uH: { value: 1 }, uColor: { value: new THREE.Color() }, uOpacity: { value: 0 } }), [])
+  const rippleRef = useRef<THREE.Group>(null)
+  const bubbleRef = useRef<THREE.InstancedMesh>(null)
+  const bubbleSeed = useMemo(() => Array.from({ length: BUBBLES }, () => ({ a: Math.random() * Math.PI * 2, r: Math.sqrt(Math.random()), o: Math.random(), s: 0.6 + Math.random() * 0.8, z: 0.5 + Math.random() * 0.9 })), [])
+  const dummy = useMemo(() => new THREE.Object3D(), [])
+  const fizz = useRef(0)
   // etiket şüşəyə "sarılır": mərkəzdən iki tərəfə açılır (shader-də kəsilir)
   const reveal = useMemo(() => ({ value: 1 }), [])
   const onLabelCompile = useMemo(() => (sh: THREE.WebGLProgramParametersWithUniforms) => {
@@ -249,8 +302,10 @@ export default function BottleModel({
   const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), [])
   const tmp = useMemo(() => new THREE.Vector3(), [])
   const lq = LIQUID[liquid]
+  useEffect(() => { streamUni.uColor.value.set(lq.color).convertSRGBToLinear() }, [lq.color, streamUni])
+  const onLiquidCompile = useMemo(() => liquidCompile(liquid === 'vodka' || liquid === 'gin' ? 0.1 : 0.16), [liquid])
 
-  useFrame(() => {
+  useFrame((_, dt) => {
     const g = group.current
     if (!g) return
     const s = m.current
@@ -260,9 +315,9 @@ export default function BottleModel({
     g.localToWorld(tmp)
     plane.constant = tmp.y
     if (discRef.current) {
-      const rr = radiusAt(profile, fillY).r - WALL
+      const r0 = radiusAt(profile, fillY).r - WALL
       discRef.current.position.y = fillY
-      discRef.current.scale.setScalar(Math.max(0.001, rr))
+      discRef.current.scale.setScalar(Math.max(0.001, r0))
       discRef.current.visible = s.fill > 0.01 && lq.opacity > 0
     }
     if (liquidMat.current) liquidMat.current.visible = s.fill > 0.01 && lq.opacity > 0
@@ -278,28 +333,64 @@ export default function BottleModel({
       labelMat.current.opacity = Math.min(1, l * 3)
       labelMesh.current.visible = l > 0.005
     }
-    // tökülən axın: boğazın üstündən maye səthinə qədər
+    // tökülən axın: kadrın yuxarısından maye səthinə qədər
     const pour = s.pour ?? 0
-    if (streamRef.current && streamMat.current) {
+    const t = performance.now() * 0.001
+    const rr = radiusAt(profile, fillY).r - WALL
+    if (streamRef.current) {
       const visible = pour > 0.01 && lq.opacity > 0
       streamRef.current.visible = visible
       if (visible) {
-        const topY = top + 1.4
+        const topY = top + 2.4
         const h = Math.max(0.01, topY - fillY)
-        const t = performance.now() * 0.001
         streamRef.current.position.y = fillY + h / 2
-        streamRef.current.scale.set(pour * (1 + 0.08 * Math.sin(t * 23)), h, pour * (1 + 0.08 * Math.cos(t * 19)))
-        streamMat.current.opacity = Math.min(1, lq.opacity + 0.1) * Math.min(1, pour * 1.5)
+        streamRef.current.scale.set(0.35 + 0.65 * pour, h, 0.35 + 0.65 * pour)
+        streamUni.uTime.value = t
+        streamUni.uH.value = h
+        streamUni.uOpacity.value = Math.min(1, lq.opacity + 0.12) * Math.min(1, pour * 1.6)
+      }
+    }
+    // səthdə dalğa halqaları (axın düşən yerdə)
+    if (rippleRef.current) {
+      const on = pour > 0.02 && s.fill > 0.02
+      rippleRef.current.visible = on
+      if (on) {
+        rippleRef.current.position.y = fillY + 0.004
+        rippleRef.current.children.forEach((c, i) => {
+          const ph = (t * 1.6 + i / rippleRef.current!.children.length) % 1
+          c.scale.setScalar(Math.max(0.01, rr * (0.12 + ph * 0.85)))
+          ;((c as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = (1 - ph) * 0.45 * pour
+        })
       }
     }
     if (discRef.current && pour > 0.01) {
       // səth tökülmə zamanı titrəyir
-      const t = performance.now() * 0.001
-      discRef.current.rotation.x = Math.sin(t * 9) * 0.05 * pour
-      discRef.current.rotation.z = Math.cos(t * 7) * 0.05 * pour
+      discRef.current.rotation.x = Math.sin(t * 9) * 0.04 * pour
+      discRef.current.rotation.z = Math.cos(t * 7) * 0.04 * pour
     } else if (discRef.current) {
       discRef.current.rotation.x = 0
       discRef.current.rotation.z = 0
+    }
+    // qabarcıqlar: tökülmə zamanı yaranır, sonra yavaş sönür
+    fizz.current = Math.max(pour, fizz.current - dt * 0.35)
+    const bm = bubbleRef.current
+    if (bm) {
+      const on = fizz.current > 0.01 && s.fill > 0.05 && lq.opacity > 0
+      bm.visible = on
+      if (on) {
+        const base = 0.1
+        const span = Math.max(0.05, fillY - base - 0.03)
+        bubbleSeed.forEach((b, i) => {
+          const life = (b.o + t * 0.22 * b.s) % 1
+          const y = base + life * span
+          const R = (radiusAt(profile, y).r - WALL) * 0.82 * b.r
+          dummy.position.set(Math.cos(b.a + life * 2) * R, y, Math.sin(b.a + life * 2) * R * profile[BODY].z)
+          dummy.scale.setScalar((0.004 + 0.008 * b.z * (0.4 + life)) * fizz.current)
+          dummy.updateMatrix()
+          bm.setMatrixAt(i, dummy.matrix)
+        })
+        bm.instanceMatrix.needsUpdate = true
+      }
     }
     if (waxRef.current) {
       waxRef.current.visible = s.wax > 0.01 && s.cap < 0.02
@@ -349,24 +440,39 @@ export default function BottleModel({
               color={lq.color}
               transparent
               opacity={lq.opacity}
-              roughness={0.08}
+              roughness={0.06}
               clearcoat={1}
+              clearcoatRoughness={0.04}
+              envMapIntensity={1.4}
               clippingPlanes={[plane]}
               depthWrite={false}
               side={THREE.DoubleSide}
+              onBeforeCompile={onLiquidCompile}
             />
           </mesh>
           <mesh ref={discRef} geometry={discGeo} renderOrder={1}>
-            <meshPhysicalMaterial color={lq.color} transparent opacity={Math.min(1, lq.opacity + 0.15)} roughness={0.02} clearcoat={1} depthWrite={false} />
+            <meshPhysicalMaterial color={lq.color} emissive={lq.color} emissiveIntensity={0.28} transparent opacity={Math.min(1, lq.opacity + 0.1)} roughness={0.01} clearcoat={1} envMapIntensity={2} depthWrite={false} />
           </mesh>
+          <group ref={rippleRef} visible={false}>
+            {[0, 1, 2].map((i) => (
+              <mesh key={i} rotation-x={-Math.PI / 2} renderOrder={1}>
+                <ringGeometry args={[0.86, 1, 48]} />
+                <meshBasicMaterial color="#ffe2b8" transparent opacity={0} depthWrite={false} />
+              </mesh>
+            ))}
+          </group>
+          <instancedMesh ref={bubbleRef} args={[undefined, undefined, BUBBLES]} visible={false} renderOrder={1}>
+            <sphereGeometry args={[1, 8, 6]} />
+            <meshBasicMaterial color="#fff4e0" transparent opacity={0.32} depthWrite={false} />
+          </instancedMesh>
         </>
       )}
 
       {/* tökülən maye axını */}
       {lq.opacity > 0 && (
         <mesh ref={streamRef} visible={false} renderOrder={1}>
-          <cylinderGeometry args={[0.022, 0.03, 1, 20, 1, true]} />
-          <meshPhysicalMaterial ref={streamMat} color={lq.color} transparent opacity={0.8} roughness={0.05} clearcoat={1} depthWrite={false} />
+          <cylinderGeometry args={[0.036, 0.021, 1, 24, 40, true]} />
+          <shaderMaterial uniforms={streamUni} vertexShader={STREAM_VERT} fragmentShader={STREAM_FRAG} transparent depthWrite={false} />
         </mesh>
       )}
 

@@ -26,7 +26,7 @@ export default function HomeHeroComponent() {
   /** mobil ekranda butulka kiçik və yuxarıda — başlıq altda qalsın */
   const restY = mobile ? 0.42 : 0
   /** scroll-un başlanğıc vəziyyəti — yuxarı qayıdanda dəqiq bura qayıdır */
-  const REST = { fill: 0, pour: 0, cap: 1, label: 0, wax: 0, rot: 0.15, x: mobile ? 0 : 0.9, y: restY, scale: mobile ? 0.74 : 1 }
+  const REST = { fill: 0, pour: 0, cap: 1, label: 0, wax: 0, measure: 0, spin: 0, rot: 0.15, x: mobile ? 0 : 0.9, y: restY, scale: mobile ? 0.74 : 1 }
   const motion = useRef<HeroMotion>({ ...REST, tilt: 0.1, enterY: -3.4, enterRot: -0.65 })
   const [webgl] = useState(() => hasWebGL())
   const fallback = useMemo(() => silhouettePath(HILL, 100, 260), [])
@@ -72,32 +72,41 @@ export default function HomeHeroComponent() {
           },
         },
       })
-      tl.to('.hero-copy', { yPercent: -18, autoAlpha: 0, duration: 0.8 }, 0)
+      const PI = Math.PI
+      // kadr: hekayə boyu butulka qapaq + axınla birlikdə TAM görünür
+      const SX = isDesk ? 0.3 : 0
+      const SY = isDesk ? -0.2 : 0.18
+      const SS = isDesk ? 0.8 : 0.72
+      tl.to('.hero-copy', { yPercent: -10, autoAlpha: 0, filter: 'blur(6px)', duration: 0.36, ease: 'power2.in' }, 0)
         .to('.hero-ring', { scale: 1.25, autoAlpha: 0.35, duration: 1 }, 0)
-        .fromTo(m, { x: REST.x, y: REST.y, scale: REST.scale, rot: REST.rot }, { x: isDesk ? 0.25 : 0, y: isDesk ? -0.08 : 0.25, scale: isDesk ? 0.92 : 0.8, rot: Math.PI * 0.9, duration: 1, immediateRender: false }, 0)
-        .fromTo('.hero-story', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.55)
-        // 01 forma — ölçü xətləri
-        .from('.hero-spec', { autoAlpha: 0, x: (i) => (i % 2 ? 30 : -30), duration: 0.4, stagger: 0.08 }, 0.7)
-        // 02 doldurma
-        .fromTo(m, { pour: 0 }, { pour: 1, duration: 0.18, immediateRender: false }, 1.3)
-        .fromTo(m, { fill: 0, rot: Math.PI * 0.9 }, { fill: 0.82, rot: Math.PI * 1.45, duration: 1.1, ease: 'power1.inOut', immediateRender: false }, 1.4)
-        .fromTo(m, { pour: 1 }, { pour: 0, duration: 0.2, immediateRender: false }, 2.42)
-        .fromTo(m, { rot: Math.PI * 1.45 }, { rot: Math.PI * 1.6, duration: 0.1, immediateRender: false }, 2.5)
-        .to('.hero-spec', { autoAlpha: 0, duration: 0.3 }, 1.5)
-        // 03 bağlama
-        .fromTo(m, { cap: 1, rot: Math.PI * 1.6 }, { cap: 0, rot: Math.PI * 2.05, duration: 0.8, ease: 'power2.inOut', immediateRender: false }, 2.5)
-        // 04 brend
-        .fromTo(m, { label: 0 }, { label: 1, duration: 0.65, ease: 'power2.inOut', immediateRender: false }, 3.25)
-        .fromTo(m, { wax: 0, rot: Math.PI * 2.05 }, { wax: 1, rot: Math.PI * 2.6, duration: 0.7, immediateRender: false }, 3.45)
-        .fromTo(m, { x: isDesk ? 0.25 : 0 }, { x: isDesk ? 0.7 : 0, duration: 0.6, immediateRender: false }, 3.6)
+        .fromTo(m, { x: REST.x, y: REST.y, scale: REST.scale, rot: REST.rot }, { x: SX, y: SY, scale: SS, rot: PI, duration: 0.9, ease: 'power2.inOut', immediateRender: false }, 0)
+        .fromTo('.hero-story', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, 0.42)
+        .fromTo('.hero-steps li > *', { x: -40, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.35, stagger: 0.05, ease: 'power3.out', immediateRender: false }, 0.45)
+        // 01 forma — 3D ölçü xətləri + rəqəmlər
+        .fromTo(m, { measure: 0 }, { measure: 1, duration: 0.55, immediateRender: false }, 0.7)
+        .from('.hero-spec', { autoAlpha: 0, x: (i) => (i % 2 ? 30 : -30), duration: 0.4, stagger: 0.08 }, 0.8)
+        .to('.hero-spec', { autoAlpha: 0, duration: 0.25 }, 1.3)
+        .fromTo(m, { measure: 1 }, { measure: 0, duration: 0.25, immediateRender: false }, 1.3)
+        // 02 doldurma — axın, dalğa, qabarcıqlar
+        .fromTo(m, { pour: 0 }, { pour: 1, duration: 0.18, immediateRender: false }, 1.32)
+        .fromTo(m, { fill: 0, rot: PI }, { fill: 0.82, rot: PI * 1.3, duration: 1.05, ease: 'power1.inOut', immediateRender: false }, 1.42)
+        .fromTo(m, { pour: 1 }, { pour: 0, duration: 0.22, immediateRender: false }, 2.4)
+        // 03 bağlama — qapaq burularaq oturur
+        .fromTo(m, { cap: 1, rot: PI * 1.3 }, { cap: 0, rot: PI * 2, duration: 0.75, ease: 'power2.inOut', immediateRender: false }, 2.5)
+        // 04 brend — bir tam dövrə, etiket açılır, sonda etiket kameraya baxır
+        .fromTo(m, { spin: 0 }, { spin: 1, duration: 0.3, immediateRender: false }, 3.2)
+        .fromTo(m, { rot: PI * 2 }, { rot: PI * 4, duration: 0.85, ease: 'power3.inOut', immediateRender: false }, 3.25)
+        .fromTo(m, { label: 0 }, { label: 1, duration: 0.6, ease: 'power2.inOut', immediateRender: false }, 3.3)
+        .fromTo(m, { wax: 0 }, { wax: 1, duration: 0.6, immediateRender: false }, 3.45)
+        .fromTo(m, { x: SX, scale: SS }, { x: isDesk ? 0.75 : 0, scale: isDesk ? 0.86 : SS, duration: 0.6, immediateRender: false }, 3.6)
         .to('.hero-steps', { autoAlpha: 0, x: -30, duration: 0.4 }, 3.65)
         .to('.hero-final', { autoAlpha: 1, y: 0, duration: 0.5 }, 3.8)
-        .to({}, { duration: 0.35 })
+        .to({}, { duration: 0.4 })
       return () => { /* matchMedia revert */ }
     })
 
     // reduced motion: bitmiş butulka
-    mm.add('(prefers-reduced-motion: reduce)', () => { Object.assign(m, { fill: 0.82, pour: 0, cap: 0, label: 1, wax: 1, enterY: 0, enterRot: 0, tilt: 0 }) })
+    mm.add('(prefers-reduced-motion: reduce)', () => { Object.assign(m, { fill: 0.82, pour: 0, cap: 0, label: 1, wax: 1, spin: 1, enterY: 0, enterRot: 0, tilt: 0 }) })
     ScrollTrigger.refresh()
     return () => { cancelled = true; split.revert() }
   }, { scope: ref })

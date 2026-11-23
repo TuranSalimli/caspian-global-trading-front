@@ -27,7 +27,7 @@ export const CLOSURE: Record<ClosureKey, { name: string; short: string; color: s
 export const LIQUID: Record<LiquidKey, { name: string; color: string; opacity: number }> = {
   none: { name: 'Boş', color: '#fff', opacity: 0 },
   vodka: { name: 'Araq', color: '#eaf6ff', opacity: 0.05 },
-  cognac: { name: 'Konyak', color: '#b5631c', opacity: 0.86 },
+  cognac: { name: 'Konyak', color: '#a4520f', opacity: 0.88 },
   wine: { name: 'Şərab', color: '#5c0b1d', opacity: 0.93 },
   gin: { name: 'Cin', color: '#cfe8d8', opacity: 0.3 },
 }
