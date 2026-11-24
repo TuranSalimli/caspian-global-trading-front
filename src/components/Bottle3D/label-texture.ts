@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { LABEL, type LabelKey } from './presets'
 
-const DISPLAY = '"Unbounded Variable", "Unbounded", system-ui, sans-serif'
-const BODY = '"Geologica Variable", "Geologica", system-ui, sans-serif'
+const DISPLAY = '"Onest Variable", "Onest", system-ui, sans-serif'
+const BODY = '"Onest Variable", "Onest", system-ui, sans-serif'
 
 /** Etiket üçün canlı canvas teksturası — istifadəçinin yazdığı brend adı ilə. aspect = en / hündürlük */
 export function makeLabelTexture(theme: LabelKey, brand: string, sub: string, aspect = 0.8) {

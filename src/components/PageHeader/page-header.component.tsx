@@ -18,7 +18,7 @@ export default function PageHeader({ eyebrow, title, text, crumbs, aside, compac
   useGSAP(() => {
     const mm = gsap.matchMedia()
     mm.add(MOTION_OK, () => {
-      const split = new SplitText('.ph-title', { type: 'lines,words', mask: 'lines' })
+      const split = new SplitText('.ph-title', { type: 'lines,words', mask: 'lines', linesClass: 'split-line' })
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
       tl.from(split.words, { yPercent: 110, duration: 1.1, stagger: 0.05 })
         .from('.ph-fade', { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, 0.2)

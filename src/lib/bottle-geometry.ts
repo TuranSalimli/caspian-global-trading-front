@@ -11,6 +11,15 @@ function se(theta: number, n: number) {
   return [Math.sign(c) * Math.abs(c) ** e, Math.sign(s) * Math.abs(s) ** e]
 }
 
+/** bucaq əmsalının dövri xətti interpolyasiyası */
+function rsAt(rs: Float32Array, th: number) {
+  const n = rs.length
+  const x = ((th / (Math.PI * 2)) * n % n + n) % n
+  const i = Math.floor(x)
+  const f = x - i
+  return rs[i] * (1 - f) + rs[(i + 1) % n] * f
+}
+
 export function latheSuper(profile: ProfilePoint[], segments = 96, scale = 1, thetaStart = 0, thetaLength = Math.PI * 2) {
   const rows = profile.length
   const cols = segments + 1
@@ -30,9 +39,10 @@ export function latheSuper(profile: ProfilePoint[], segments = 96, scale = 1, th
       const th = thetaStart + (j / segments) * thetaLength
       const [cx, cz] = se(th, p.n)
       const k = (i * cols + j) * 3
-      pos[k] = cx * p.r * scale
+      const m = p.rs ? rsAt(p.rs, th) : 1
+      pos[k] = cx * p.r * m * scale
       pos[k + 1] = p.y
-      pos[k + 2] = cz * p.r * p.z * scale
+      pos[k + 2] = cz * p.r * p.z * m * scale
       // u — kəsik boyunca qövs uzunluğu (kvadrat formalarda etiket dartılmasın)
       arc[j] = j === 0 ? 0 : arc[j - 1] + Math.hypot(pos[k] - pos[k - 3], pos[k + 2] - pos[k - 1])
       uv[(i * cols + j) * 2 + 1] = acc[i] / total

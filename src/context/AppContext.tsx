@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { bottles as fallbackBottles, type Bottle } from '../data/products'
 import { fetchBottles } from '../services/products'
+import { heavyGate } from '../lib/intro'
 import type { StudioConfig } from '../components/Bottle3D/presets'
 import { useTransition } from './TransitionContext'
 
@@ -42,7 +43,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [extra, setExtra] = useState<Bottle[] | null>(null)
   const bottles = useMemo(() => (extra ? [...base, ...extra] : base), [base, extra])
   useEffect(() => {
-    import('../data/catalog').then((m) => setExtra(m.catalogBottles)).catch(() => setExtra([]))
+    // intro loqosu yığılandan sonra (animasiyanı dondurmasın)
+    heavyGate.then(() => import('../data/catalog')).then((m) => setExtra(m.catalogBottles)).catch(() => setExtra([]))
   }, [])
   const catalogReady = extra !== null
   const [live, setLive] = useState(false)

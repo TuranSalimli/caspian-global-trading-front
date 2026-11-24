@@ -5,10 +5,10 @@ import type { Bottle, BottleVariant, Category, L10n, SimpleProduct } from './pro
 import type { GlassKey } from '../components/Bottle3D/presets'
 
 /**
- * Şəkillərin ünvanı. Şəkilləri öz serverinizə köçürmək üçün: kataloq saytının /img qovluğunu
- * public/catalog/ qovluğuna kopyalayın və .env faylına VITE_CATALOG_IMG=/catalog/ yazın.
+ * Şəkillərin ünvanı: təmizlənmiş (kənar ləkələri silinmiş) surətlər public/catalog/ qovluğundadır.
+ * Lazım olsa .env-də VITE_CATALOG_IMG ilə başqa ünvan vermək olar.
  */
-export const CATALOG_IMG: string = import.meta.env.VITE_CATALOG_IMG || 'https://caspian-global-trading-sigma.vercel.app/img/'
+export const CATALOG_IMG: string = import.meta.env.VITE_CATALOG_IMG || `${import.meta.env.BASE_URL}catalog/`
 
 /** 3D versiyası olan modellər (fotodan izlənmiş kontur data/bottle-profiles.ts-dədir). Yenisini əlavə etmək üçün id-ni bura yazın. */
 export const THREE_D = new Set<string>(['rs-081-1', 'rs-092-1', 'rs-085-1', 'rs-024-2', 'rs-021-1', 'rs-026-2'])
@@ -347,11 +347,23 @@ const CLOSURE_ROWS: CRow[] = [
   ["clo-aqua-boy", {"ru": "Влагомер Aqua-Boy для пробок", "en": "Aqua-Boy cork moisture meter", "az": "Tıxaclar üçün Aqua-Boy nəmölçən"}, "clo-aqua-boy.jpg", {"ru": "Портативный прибор (Германия) для измерения влажности корковых пробок по электропроводности; в комплекте блок, кабель с электродами и кожаный футляр.", "en": "Portable German instrument measuring cork moisture by electrical conductivity; includes the unit, electrode cable and leather case.", "az": "Elektrik keçiriciliyi ilə mantar nəmliyini ölçən portativ cihaz (Almaniya); dəstə cihaz, elektrod kabeli və dəri çexol daxildir."}, [{"l": {"ru": "Диапазон", "en": "Range", "az": "Diapazon"}, "v": "2–10 %"}, {"l": {"ru": "Вес", "en": "Weight", "az": "Çəki"}, "v": "400 g"}, {"l": {"ru": "Размер", "en": "Size", "az": "Ölçü"}, "v": "11.5×17 cm"}, {"l": {"ru": "Гарантия", "en": "Warranty", "az": "Zəmanət"}, "v": {"ru": "2 года", "en": "2 years", "az": "2 il"}}]],
 ]
 
+const T = 'https://static.tildacdn.com/'
+/** Mənbədə boş (şəffaf) olan şəkillər — eyni məhsulun bizdəki şəkli ilə əvəzlənir, olmayanda ikon göstərilir */
+const IMG_FIX: Record<string, string> = {
+  'clo-gpi-kendo': T + 'tild6562-3863-4239-b361-326532333236/probka-kendo.png',
+  'clo-gpi-kendo-tamper': T + 'tild6562-3863-4239-b361-326532333236/probka-kendo.png',
+  'clo-camus-stopper': T + 'tild3263-3636-4130-a661-316261363135/0004.png',
+  'clo-aqua-boy': '',
+}
+/** Fon üzərində çəkilmiş fotolar — kartı tam doldurur (kəsilmiş "cutout" şəkillər isə ortada, boşluqla) */
+const PHOTO = new Set(['clo-tamper-strips', 'clo-wax-granules', 'clo-wax-equipment'])
+
 /** Kataloqdakı tıxac, qapaq və aksesuarlar (3 dildə) */
-export const catalogClosures: SimpleProduct[] = CLOSURE_ROWS.map(([, name, image, desc, specs], i) => ({
+export const catalogClosures: SimpleProduct[] = CLOSURE_ROWS.map(([key, name, image, desc, specs], i) => ({
   id: 40000 + i,
   name,
   text: desc,
-  image: image ? CATALOG_IMG + image : '',
+  image: key in IMG_FIX ? IMG_FIX[key] : image ? CATALOG_IMG + image : '',
+  cover: PHOTO.has(key),
   specs: specs ?? undefined,
 }))

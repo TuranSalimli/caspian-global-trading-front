@@ -14,7 +14,11 @@
 .intro-glow {
   position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
   background: radial-gradient(circle, rgba(4, 103, 158, .28), transparent 62%);
+  /* CSS animasiyası kompozitor axınında işləyir — JS məşğul olanda da dayanmadan "nəfəs alır" */
+  animation: introBreath 2.4s ease-in-out infinite alternate; will-change: transform, opacity;
 }
+@keyframes introBreath { from { transform: scale(.92); opacity: .75; } to { transform: scale(1.06); opacity: 1; } }
+.intro-logo { will-change: transform, opacity; }
 .intro-cap {
   position: relative; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--mist);
   opacity: 0; visibility: hidden; transform: translateY(10px);

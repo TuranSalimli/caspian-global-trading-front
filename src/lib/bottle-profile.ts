@@ -9,9 +9,14 @@ import { photoProfile, SECTIONS } from '../data/bottle-profiles'
  * Bu fayl three.js-siz təmiz riyaziyyatdır (SVG siluetlər üçün də istifadə olunur).
  */
 
-export type ProfilePoint = { r: number; y: number; n: number; z: number }
+import type { ShapeGrid } from './bottle-grid'
+
+/** rs — (istəyə görə) bucaq üzrə radius əmsalları: rs[j] θ = j/len·2π istiqamətində r-i vurur (asimmetrik formalar) */
+export type ProfilePoint = { r: number; y: number; n: number; z: number; rs?: Float32Array }
 
 export type BottleSpec = {
+  /** məhsul id — real 3D model (public/models) üçün */
+  id?: number
   shape: BottleShape
   /** mm */
   height: number
@@ -152,13 +157,55 @@ export function specFor(bottle: Bottle, variant: BottleVariant): BottleSpec & { 
   const estimated = !(variant.height && variant.diameter)
   if (profile) {
     const d = dimsFromPhoto(profile, section, variant.capacity, variant)
-    return { shape: bottle.shape, ...d, profile, section, estimated }
+    return { id: bottle.id, shape: bottle.shape, ...d, profile, section, estimated }
   }
   const d = estimated ? fallbackDims(bottle.shape, variant.capacity) : { height: variant.height!, diameter: variant.diameter! }
-  return { shape: bottle.shape, ...d, estimated }
+  return { id: bottle.id, shape: bottle.shape, ...d, estimated }
 }
 
-export function buildProfile(spec: BottleSpec, steps = 90): ProfilePoint[] {
+/**
+ * Zavod modelinin şəbəkəsindən profil: hər sətir üçün orta radius r + bucaq əmsalları rs.
+ * Miqyas: hündürlük → spec.height, gövdənin 4 ox üzrə yarım-eni → spec.diameter / 2.
+ */
+function buildFromGrid({ height, diameter }: BottleSpec, g: ShapeGrid): ProfilePoint[] {
+  const { k: K, a: A } = g
+  const at = (k: number, j: number) => g.r[k * A + (((j % A) + A) % A)]
+  // gövdənin ən geniş yerindəki yarım-en (x və z oxları üzrə ortalama)
+  let ref = 0
+  for (let k = 0; k < K; k++) ref = Math.max(ref, (at(k, 0) + at(k, A / 2) + at(k, A / 4) + at(k, (3 * A) / 4)) / 4)
+  const sr = ((diameter / 2) * MM) / ref
+  const sy = (height * MM) / g.h
+  const rows: ProfilePoint[] = []
+  for (let k = 0; k < K; k++) {
+    // bucaq üzrə yüngül hamarlama (1-2-1) — kvantlaşma pillələri görünməsin
+    const raw = new Float32Array(A)
+    for (let j = 0; j < A; j++) raw[j] = (at(k, j - 1) + 2 * at(k, j) + at(k, j + 1)) / 4
+    let mean = 0
+    for (let j = 0; j < A; j++) mean += raw[j]
+    mean /= A
+    const rs = new Float32Array(A)
+    let round = true
+    for (let j = 0; j < A; j++) { rs[j] = raw[j] / (mean || 1); if (Math.abs(rs[j] - 1) > 0.004) round = false }
+    const y = g.h * (0.002 + (0.996 * k) / (K - 1)) * sy
+    rows.push({ r: Math.max(0.004, mean * sr), y, n: 2, z: 1, rs: round ? undefined : rs })
+  }
+  rows[0] = { ...rows[0], y: 0 }
+  const b = rows[0]
+  const pts: ProfilePoint[] = [
+    { r: 0, y: 0.03, n: 2, z: 1, rs: b.rs },
+    { r: b.r * 0.6, y: 0.006, n: 2, z: 1, rs: b.rs },
+    ...rows,
+  ]
+  const t = rows[rows.length - 1]
+  const H = height * MM
+  pts.push({ r: t.r * 0.98, y: H + 0.002, n: 2, z: 1 })
+  pts.push({ r: t.r * 0.7, y: H, n: 2, z: 1 })
+  pts.push({ r: t.r * 0.7, y: H - 0.12, n: 2, z: 1 })
+  return pts
+}
+
+export function buildProfile(spec: BottleSpec, steps = 90, grid?: ShapeGrid | null): ProfilePoint[] {
+  if (grid) return buildFromGrid(spec, grid)
   if (spec.profile) return buildFromPhoto(spec, Math.round(steps * 1.6))
   const { shape, height, diameter } = spec
   const d = DEFS[shape]
@@ -241,6 +288,14 @@ export function profileTop(profile: ProfilePoint[]) {
   return profile.reduce((m, p) => Math.max(m, p.y), 0)
 }
 
+function mixRs(a: Float32Array | undefined, b: Float32Array | undefined, t: number) {
+  if (!a && !b) return undefined
+  if (!a || !b || a.length !== b.length) return t < 0.5 ? a : b
+  const o = new Float32Array(a.length)
+  for (let i = 0; i < a.length; i++) o[i] = lerp(a[i], b[i], t)
+  return o
+}
+
 /** Verilmiş hündürlükdə profil radiusu (etiket və qapaq üçün) */
 export function radiusAt(profile: ProfilePoint[], y: number) {
   for (let i = 1; i < profile.length; i++) {
@@ -248,10 +303,10 @@ export function radiusAt(profile: ProfilePoint[], y: number) {
     const b = profile[i]
     if ((a.y <= y && b.y >= y) && b.y > a.y) {
       const t = (y - a.y) / (b.y - a.y)
-      return { r: lerp(a.r, b.r, t), n: lerp(a.n, b.n, t), z: lerp(a.z, b.z, t) }
+      return { r: lerp(a.r, b.r, t), n: lerp(a.n, b.n, t), z: lerp(a.z, b.z, t), rs: mixRs(a.rs, b.rs, t) }
     }
   }
-  return { r: profile[3].r, n: profile[3].n, z: profile[3].z }
+  return { r: profile[3].r, n: profile[3].n, z: profile[3].z, rs: profile[3].rs }
 }
 
 /** SVG siluet (şəkil yüklənmədikdə və xətt animasiyaları üçün) */

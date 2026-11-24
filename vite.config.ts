@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import photoStudio from './tools/photo-studio.plugin.mjs'
 
 export default defineConfig({
-  plugins: [react()],
+  // photoStudio — müvəqqəti dev aləti (məhsul fotolarının hazırlanması), build-ə təsiri yoxdur
+  plugins: [react(), photoStudio()],
   build: {
     chunkSizeWarningLimit: 800,
     rollupOptions: {

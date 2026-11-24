@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { MeshTransmissionMaterial } from '@react-three/drei'
 import { buildProfile, latheSuper, liquidProfile, profileTop, radiusAt, type BottleSpec, type ProfilePoint } from '../../lib/bottle-geometry'
+import { gridOf, loadGrid, type ShapeGrid } from '../../lib/bottle-grid'
 import { makeLabelTexture } from './label-texture'
 import { useStageQuality } from './stage.component'
 import { CLOSURE, GLASS, LIQUID, type ClosureKey, type GlassKey, type LabelKey, type LiquidKey } from './presets'
@@ -246,7 +247,15 @@ export default function BottleModel({
   const fallback = useRef(defaultMotion())
   const m = motion ?? fallback
 
-  const profile = useMemo(() => buildProfile(spec), [spec])
+  // zavod 3D modeli (varsa) — yüklənənə qədər fotodan qurulmuş forma
+  const [grid, setGrid] = useState<ShapeGrid | undefined>(() => gridOf(spec.id))
+  useEffect(() => {
+    let live = true
+    setGrid(gridOf(spec.id))
+    loadGrid(spec.id).then((g) => { if (live && g) setGrid(g) })
+    return () => { live = false }
+  }, [spec.id])
+  const profile = useMemo(() => buildProfile(spec, 90, grid), [spec, grid])
   const top = useMemo(() => profileTop(profile), [profile])
   const neckR = useMemo(() => radiusAt(profile, top - 0.1).r, [profile, top])
   const lipH = 0.12

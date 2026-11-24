@@ -30,8 +30,9 @@
   --line: rgba(123, 196, 241, .14);
   --line-strong: rgba(123, 196, 241, .3);
 
-  --f-display: "Unbounded Variable", "Unbounded", "Arial Black", system-ui, sans-serif;
-  --f-body: "Geologica Variable", "Geologica", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Onest — müasir, təmiz qrotesk: Azərbaycan (Ə ə Ğ ğ İ ı Ş ş), kiril və latın hərflərinin hamısı var */
+  --f-display: "Onest Variable", "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: "Onest Variable", "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --hdr: 78px;
   --radius: 22px;
@@ -49,13 +50,13 @@ body {
   font-family: var(--f-body);
   font-size: 16px;
   line-height: 1.6;
-  font-weight: 350;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 ::selection { background: var(--sky); color: var(--ink-900); }
-h1, h2, h3, h4 { margin: 0; font-family: var(--f-display); font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--f-display); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
 p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
@@ -84,9 +85,9 @@ section { position: relative; }
 }
 .eyebrow-ink { color: var(--ocean); }
 
-.h-xl { font-size: clamp(44px, 7.4vw, 118px); font-weight: 400; letter-spacing: -0.05em; line-height: .96; }
-.h-lg { font-size: clamp(36px, 5vw, 76px); font-weight: 400; letter-spacing: -0.045em; line-height: 1; white-space: pre-line; }
-.h-md { font-size: clamp(26px, 3vw, 40px); font-weight: 400; }
+.h-xl { font-size: clamp(44px, 7.6vw, 124px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; }
+.h-lg { font-size: clamp(36px, 5.2vw, 80px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.04; white-space: pre-line; }
+.h-md { font-size: clamp(26px, 3vw, 42px); font-weight: 500; letter-spacing: -0.03em; }
 .lead { font-size: clamp(16px, 1.25vw, 18.5px); color: var(--mist); max-width: 54ch; }
 .paper .lead { color: var(--paper-muted); }
 
@@ -134,7 +135,11 @@ section { position: relative; }
 .paper + .paper { border-radius: 0; margin-top: 0; }
 
 /* sətir maskası (SplitText) */
-.line-mask { overflow: clip; padding-bottom: .08em; margin-bottom: -.08em; }
+.line-mask, .split-line-mask {
+  /* maska hərflərin quyruqlarını (ç, ş, ğ, q, y) və başlıq işarələrini (İ, Ü, Ö) KƏSMƏMƏLİDİR:
+     maska kənarlarda boşluqla genişlənir, mənfi margin isə düzülüşü dəyişmir */
+  padding: .16em .08em .24em; margin: -.16em -.08em -.24em;
+}
 
 /* WebGL səhnə konteyneri */
 .stage { position: relative; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }

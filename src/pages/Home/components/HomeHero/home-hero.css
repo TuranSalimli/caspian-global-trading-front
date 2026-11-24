@@ -34,7 +34,7 @@
 /* ölçü həm enə, həm hündürlüyə görə: alçaq laptop ekranlarında da sığır */
 .hero-title.h-xl { display: grid; font-size: clamp(38px, min(6.6vw, 11.5vh), 112px); }
 .ht-word { display: inline-block; white-space: nowrap; }
-.ht-line { display: block; overflow: clip; padding-bottom: .06em; }
+.ht-line { display: block; overflow: clip; padding: .14em .08em .22em; margin: -.14em -.08em -.22em; }
 .ht-line.l1 { font-style: normal; color: var(--sky); padding-left: .9em; }
 .ht-line.l2 { padding-left: .3em; }
 .ht-char { display: inline-block; }
@@ -81,7 +81,7 @@
   border: 1px solid var(--line-strong); border-radius: 16px; background: rgba(3, 17, 29, .82);
 }
 .hero-spec small { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--mist); }
-.hero-spec b { font-family: var(--f-display); font-weight: 400; font-size: 30px; letter-spacing: -0.04em; }
+.hero-spec b { font-family: var(--f-display); font-weight: 400; font-size: 30px; letter-spacing: -0.025em; }
 .hero-spec em { font-style: normal; font-family: var(--f-body); font-size: 14px; color: var(--sky); margin-left: 5px; }
 .hero-spec i { position: absolute; top: 50%; width: 70px; height: 1px; background: linear-gradient(90deg, var(--sky), transparent); }
 .sp0 { left: 58%; top: 16%; } .sp0 i { right: 100%; transform: scaleX(-1); }
@@ -96,7 +96,7 @@
   position: absolute; left: max(20px, env(safe-area-inset-left, 0px)); top: 50%; margin-top: -90px; display: grid; gap: 22px; justify-items: start; max-width: 520px;
   opacity: 0; visibility: hidden; transform: translateY(30px);
 }
-.hero-final p { font-family: var(--f-display); font-size: clamp(26px, 3.2vw, 46px); letter-spacing: -0.04em; line-height: 1.08; }
+.hero-final p { font-family: var(--f-display); font-size: clamp(26px, 3.2vw, 46px); letter-spacing: -0.025em; line-height: 1.08; }
 
 @media (max-height: 640px) and (min-width: 901px) { .hero-text { display: none; } }
 @media (max-width: 900px) {

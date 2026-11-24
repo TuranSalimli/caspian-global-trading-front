@@ -10,10 +10,16 @@
 .pc:hover { will-change: transform; }
 .pc:hover { box-shadow: 0 30px 60px -30px rgba(0, 56, 89, .35); }
 .pc-img {
-  position: relative; display: grid; place-items: center; aspect-ratio: 4 / 4.6; padding: 18px; border: 0; cursor: zoom-in;
-  background: radial-gradient(70% 60% at 50% 45%, #fff, #EEF3F7 75%);
+  /* yuxarıda nişanlar üçün, aşağıda "döşəmə" kölgəsi üçün yer — butulka heç vaxt kartın kənarına dəymir */
+  position: relative; display: grid; place-items: center; aspect-ratio: 4 / 4.6; padding: 48px 22px 26px; border: 0; cursor: zoom-in;
+  overflow: hidden; background: radial-gradient(70% 60% at 50% 45%, #fff, #EEF3F7 75%);
 }
-.pc-img img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform .8s var(--ease-out); }
+.pc-img > img, .pc-img > svg { grid-area: 1 / 1; position: relative; z-index: 1; }
+.pc-img img { width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; transition: transform .8s var(--ease-out); }
+.pc-img::after {
+  content: ""; position: absolute; left: 30%; right: 30%; bottom: 18px; height: 14px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(6, 36, 58, .18), transparent); pointer-events: none;
+}
 .pc:hover .pc-img img { transform: scale(1.06) translateY(-4px); }
 .pc-img svg { height: 82%; fill: rgba(4, 103, 158, .08); stroke: var(--ocean); stroke-width: .6; }
 .pc-series {
@@ -25,7 +31,8 @@
   background: radial-gradient(40% 40% at var(--mx) var(--my), rgba(123, 196, 241, .25), transparent 70%);
 }
 .pc:hover .pc-shine { opacity: 1; }
-.pc-body { display: grid; align-content: start; gap: 12px; padding: 18px 20px 20px; }
+.pc-body { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 18px 20px 20px; min-width: 0; }
+.pc-body > * { min-width: 0; }
 .pc-body h3 { font-size: 21px; font-weight: 500; letter-spacing: -0.03em; }
 .pc-body h3 a:hover { color: var(--ocean); }
 .pc-vols { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -34,7 +41,7 @@
 .pc-specs div { display: flex; gap: 5px; }
 .pc-specs dt { color: var(--ocean); }
 .pc-specs dd { margin: 0; }
-.pc-actions { display: flex; gap: 6px; margin-top: 4px; }
+.pc-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
 .pc-btn {
   display: inline-flex; justify-content: center; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; border: 0;
   background: var(--navy); color: #fff; font-size: 13px; font-weight: 500; transition: background .3s;
@@ -44,7 +51,7 @@
 .pc-btn-ghost:hover { background: var(--glacier); }
 
 .pc-rank {
-  position: absolute; right: 14px; top: 12px; font-family: var(--f-display); font-size: 26px; font-weight: 300; letter-spacing: -0.04em;
+  position: absolute; right: 14px; top: 12px; font-family: var(--f-display); font-size: 26px; font-weight: 300; letter-spacing: -0.025em;
   color: transparent; -webkit-text-stroke: 1px var(--ocean);
 }
 .pc:first-child .pc-rank, .fe-item:first-child .pc-rank { color: var(--navy); -webkit-text-stroke: 0; }
@@ -53,6 +60,44 @@
   position: absolute; right: 14px; top: 14px; padding: 4px 9px; border-radius: 999px; background: var(--navy); color: #fff;
   font-size: 11px; font-weight: 600; letter-spacing: .1em;
 }
-.pc-code { margin-top: -8px; font-size: 12.5px; color: var(--paper-muted); letter-spacing: .02em; }
+.pc-code { margin-top: -6px; font-size: 12.5px; color: var(--paper-muted); letter-spacing: .02em; }
 .pc-actions .pc-btn { flex: 1 1 auto; }
 .pc-series { max-width: calc(100% - 78px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* mobil: 2 sütun — simmetrik, eyni hündürlükdə kartlar */
+@media (max-width: 640px) {
+  .pc { border-radius: 20px; }
+  .pc-img { aspect-ratio: 1 / 1.12; padding: 40px 12px 18px; }
+  .pc-img::after { bottom: 12px; height: 10px; }
+  .pc-series { left: 10px; top: 10px; padding: 3px 8px; font-size: 9.5px; letter-spacing: .1em; max-width: calc(100% - 56px); }
+  .pc-3d { right: 10px; top: 10px; padding: 3px 7px; font-size: 10px; }
+  .pc-rank { right: 10px; top: 8px; font-size: 20px; }
+  .pc-body { gap: 8px; padding: 12px 12px 14px; }
+  .pc-body h3 { font-size: 15.5px; }
+  .pc-code { font-size: 11px; margin-top: -4px; }
+  .pc-vols { gap: 4px; }
+  .pc-vols span { padding: 2px 7px; font-size: 11px; }
+  .pc-specs { font-size: 11.5px; gap: 2px 10px; }
+  .pc-actions { flex-direction: column; gap: 5px; }
+  .pc-btn { height: 34px; padding: 0 10px; font-size: 12px; width: 100%; }
+  .pc-btn svg { width: 14px; height: 14px; }
+}
+/* hazır fonsuz fotolar: kart fonunda öz rəngi ilə, yüngül kölgə ilə */
+.pc-img img.pc-cut { mix-blend-mode: normal; filter: drop-shadow(0 10px 14px rgba(6, 36, 58, .14)) contrast(1.08); }
+
+/* ---- kartın foto sahəsi: məhsul səhifəsindəki studiya fonu (bütün butulkalarda eyni) ---- */
+.pc-img {
+  background:
+    radial-gradient(44% 7% at 50% 92%, rgba(122, 196, 242, .26), transparent 75%),
+    radial-gradient(48% 42% at 50% 46%, rgba(92, 158, 209, .40), transparent 72%),
+    linear-gradient(180deg, #031120 0%, #082238 60%, #0b2b44 91.5%, #0c2e48 92%, #061a2c 100%);
+}
+.pc-img::after { background: radial-gradient(closest-side, rgba(0, 6, 12, .7), transparent); bottom: 20px; }
+.pc-img img, .pc-img img.pc-cut { mix-blend-mode: normal; filter: drop-shadow(0 0 1px rgba(160, 210, 240, .2)); }
+.pc-img svg { fill: rgba(123, 196, 241, .06); stroke: rgba(123, 196, 241, .5); }
+.pc-series { background: rgba(255, 255, 255, .1); color: rgba(220, 236, 248, .85); backdrop-filter: blur(4px); }
+.pc-3d { background: var(--sky); color: var(--ink-900); }
+.pc-rank { -webkit-text-stroke-color: var(--sky); }
+.pc:first-child .pc-rank, .fe-item:first-child .pc-rank { color: var(--sky); }
+.pc-shine { background: radial-gradient(40% 40% at var(--mx) var(--my), rgba(123, 196, 241, .18), transparent 70%); }
+@media (max-width: 640px) { .pc-img::after { bottom: 14px; } }

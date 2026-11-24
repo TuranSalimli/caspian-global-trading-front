@@ -3,14 +3,18 @@
 .pd-view {
   position: sticky; top: calc(var(--hdr) + 16px); height: min(720px, calc(100svh - var(--hdr) - 40px)); min-height: 480px;
   border-radius: 32px; overflow: hidden; border: 1px solid var(--line);
-  background: radial-gradient(70% 60% at 50% 40%, rgba(123, 196, 241, .12), transparent 70%), linear-gradient(180deg, var(--ink-850), var(--ink-950));
+  /* studiya fonu — 3D səhnənin fonu ilə eyni (foto və çertyoj baxışında, 3D yüklənərkən də) */
+  background:
+    radial-gradient(40% 9% at 50% 78.5%, rgba(122, 196, 242, .22), transparent 75%),
+    radial-gradient(34% 40% at 50% 44%, rgba(92, 158, 209, .36), transparent 72%),
+    linear-gradient(180deg, #020c16 0%, #06192b 40%, #0a2840 77.5%, #0b2b44 78%, #071d30 86%, #020b14 100%);
+  box-shadow: inset 0 0 120px rgba(0, 4, 10, .55);
   display: grid; place-items: center;
 }
 .pd-view .stage { position: absolute; inset: 0; cursor: grab; }
 .pd-sil { position: absolute; height: 74%; fill: rgba(123, 196, 241, .05); stroke: rgba(123, 196, 241, .4); stroke-width: .4; transition: opacity .8s; }
 .pd-view:has(.is-warm) .pd-sil:not(.pd-sil-static) { opacity: 0; }
 .pd-sil-static { position: relative; }
-.pd-photo { max-height: 86%; max-width: 86%; object-fit: contain; border-radius: 24px; background: #fff; padding: 22px; }
 .pd-switch { position: absolute; left: 18px; top: 18px; z-index: 2; display: flex; padding: 3px; border-radius: 999px; background: rgba(1, 10, 18, .7); border: 1px solid var(--line); }
 .pd-switch button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--mist); padding: 7px 14px; border-radius: 999px; font-size: 13px; }
 .pd-switch button[aria-selected="true"] { background: var(--sky); color: var(--ink-900); }
@@ -22,7 +26,7 @@
 .pd-crumbs a:hover { color: var(--sky); }
 .pd-crumbs b { font-weight: 400; color: var(--foam); }
 .pd-series { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--sky); }
-.pd-title { font-size: clamp(48px, 7vw, 108px); font-weight: 400; letter-spacing: -0.055em; line-height: .95; word-break: break-word; }
+.pd-title { font-size: clamp(48px, 7vw, 108px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.04; word-break: break-word; }
 .pd-text { color: var(--mist); max-width: 48ch; }
 .pd-vols { display: flex; flex-wrap: wrap; gap: 8px; }
 .pd-vols button {
@@ -34,7 +38,7 @@
 .pd-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 0; }
 .pd-fact { padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: rgba(123, 196, 241, .04); overflow: hidden; }
 .pd-fact dt { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mist); }
-.pd-fact dd { margin: 4px 0 0; font-family: var(--f-display); font-size: 26px; letter-spacing: -0.04em; }
+.pd-fact dd { margin: 4px 0 0; font-family: var(--f-display); font-size: 26px; letter-spacing: -0.025em; }
 .pd-fact b { display: inline-block; font-weight: 400; }
 .pd-fact span { font-family: var(--f-body); font-size: 13px; color: var(--sky); margin-left: 5px; }
 .pd-note { font-size: 13px; color: var(--mist); }
@@ -70,7 +74,6 @@ button.pd-tr[aria-pressed="true"] { background: rgba(4, 103, 158, .08); box-shad
 }
 
 .pd-soon { position: absolute; left: 22px; bottom: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mist); }
-.pd-drawing { background: #fff; border-radius: 22px; padding: 20px; mix-blend-mode: normal; }
 .pd-colors { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mist); }
 .pd-colors span { margin-right: 4px; letter-spacing: .04em; }
 .pd-colors i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .2); }

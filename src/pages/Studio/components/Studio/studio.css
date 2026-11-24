@@ -20,7 +20,7 @@
 .sd-canvas:active { cursor: grabbing; }
 .sd-fallback { position: absolute; left: 50%; top: 10%; height: 80%; translate: -50% 0; fill: rgba(123, 196, 241, .12); stroke: var(--sky); stroke-width: .4; }
 .sd-badge { position: absolute; left: 24px; top: 22px; display: grid; gap: 2px; pointer-events: none; }
-.sd-badge b { font-family: var(--f-display); font-weight: 400; font-size: clamp(26px, 3vw, 40px); letter-spacing: -0.04em; line-height: 1.05; }
+.sd-badge b { font-family: var(--f-display); font-weight: 400; font-size: clamp(26px, 3vw, 40px); letter-spacing: -0.025em; line-height: 1.05; }
 .sd-badge span { font-size: 14px; color: var(--mist); }
 .sd-badge .sd-series { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--sky); }
 .sd-read { position: absolute; right: 22px; top: 22px; display: grid; gap: 8px; pointer-events: none; }
@@ -28,7 +28,7 @@
   padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(1, 10, 18, .75); min-width: 128px;
 }
 .sd-read small { display: block; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--mist); }
-.sd-read p { font-family: var(--f-display); font-size: 24px; letter-spacing: -0.04em; line-height: 1.2; }
+.sd-read p { font-family: var(--f-display); font-size: 24px; letter-spacing: -0.025em; line-height: 1.2; }
 .sd-read b { font-weight: 400; font-variant-numeric: tabular-nums; }
 .sd-read span { font-family: var(--f-body); font-size: 12px; color: var(--sky); margin-left: 4px; }
 .sd-read em { font-style: normal; color: var(--mist); margin-right: 2px; }

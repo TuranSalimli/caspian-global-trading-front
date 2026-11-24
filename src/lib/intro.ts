@@ -1,7 +1,18 @@
 // Intro bitəndə Hero öz giriş animasiyasını başladır
 let resolveIntro: () => void = () => {}
 export const introDone = new Promise<void>((r) => { resolveIntro = r })
-export const markIntroDone = () => resolveIntro()
+export const markIntroDone = () => { allowHeavy(); resolveIntro() }
+
+/**
+ * Ağır iş qapısı (three.js səhnəsinin yaradılması, shader kompilyasiyası, böyük kataloq).
+ * Intro loqosu yığılarkən bağlıdır — loqo animasiyası "donmur". Loqo yığılıb sabit dayananda açılır,
+ * ağır iş həmin sakit anda (pərdə altında) görülür.
+ */
+let heavyOpen = false
+let openHeavy: () => void = () => {}
+export const heavyGate = new Promise<void>((r) => { openHeavy = r })
+export function allowHeavy() { if (!heavyOpen) { heavyOpen = true; openHeavy() } }
+export const isHeavyOpen = () => heavyOpen
 
 const KEY = 'cgt-intro-seen'
 export function introSeen() {
@@ -37,3 +48,15 @@ export function holdReveal() {
 }
 export const whenWarm = (timeout = 1600) =>
   holds === 0 ? Promise.resolve() : new Promise<void>((r) => { warmWaiters.push(r); setTimeout(r, timeout) })
+
+/** 3D səhnə hələ yüklənməyibsə qısa müddət onun qoşulmasını gözləyir, sonra isinməsini */
+export function whenSceneWarm(mountWait = 500, timeout = 2000) {
+  return new Promise<void>((done) => {
+    const t0 = performance.now()
+    const tick = () => {
+      if (holds > 0 || performance.now() - t0 > mountWait) whenWarm(timeout).then(done)
+      else setTimeout(tick, 40)
+    }
+    tick()
+  })
+}

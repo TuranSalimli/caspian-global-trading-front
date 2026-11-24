@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { gsap } from '../../lib/gsap'
 import useTranslation from '../../hooks/useTranslation'
 import { useApp } from '../../context/AppContext'
+import { cutoutOf } from '../../data/photo-cutouts'
 import { bottleName, formatVolume, range, type Bottle } from '../../data/products'
 import { silhouettePath, specFor } from '../../lib/bottle-profile'
 import TransitionLink from '../TransitionLink/transition-link.component'
@@ -18,6 +19,9 @@ export default function ProductCard({ bottle, priority = false, rank }: { bottle
   const t = useTranslation()
   const { openInStudio, requestQuote } = useApp()
   const name = bottleName(bottle)
+  // əsas modellər üçün hazır fonsuz foto (təmiz, yüngül)
+  const cut = cutoutOf(bottle)
+  const [cutFail, setCutFail] = useState(false)
   const ref = useRef<HTMLElement>(null)
   const [broken, setBroken] = useState(!bottle.image)
   const v = bottle.variants
@@ -64,8 +68,9 @@ export default function ProductCard({ bottle, priority = false, rank }: { bottle
             <path d={silhouettePath(specFor(bottle, dims ?? v[0]), 100, 200)} />
           </svg>
         ) : (
-          <img src={bottle.image} alt={name} width={400} height={460} loading={priority ? 'eager' : 'lazy'} decoding="async"
-            referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+          <img src={cut && !cutFail ? cut.small : bottle.image} alt={name} width={400} height={460} loading={priority ? 'eager' : 'lazy'} decoding="async"
+            className={cut && !cutFail ? 'pc-cut' : undefined}
+            referrerPolicy="no-referrer" onError={() => (cut && !cutFail ? setCutFail(true) : setBroken(true))} />
         )}
         <span className="pc-series">{bottle.series === 'katalog' || bottle.series === 'sarab' ? t.cats[bottle.cat] : t.series[bottle.series].title.split(' ')[0]}</span>
         {bottle.has3d && rank === undefined && <span className="pc-3d" aria-label={t.product.model3d}>3D</span>}

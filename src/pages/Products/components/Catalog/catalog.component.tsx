@@ -3,10 +3,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { gsap, useGSAP, MOTION_OK, ScrollTrigger } from '../../../../lib/gsap'
 import useTranslation from '../../../../hooks/useTranslation'
 import { useApp } from '../../../../context/AppContext'
+import { bestRank } from '../../../../data/best-sellers'
 import { bottleName, CATEGORIES, closures, labels, waxColors, type Category, type Series } from '../../../../data/products'
 import { catalogClosures } from '../../../../data/catalog'
 import { useLang } from '../../../../context/LanguageContext'
 import { tx } from '../../../../i18n/current'
+import { withLang } from '../../../../i18n/path'
 import { Arrow, Cube, Search } from '../../../../components/Icons/icons.component'
 import ProductCard from '../../../../components/ProductCard/product-card.component'
 import './catalog.css'
@@ -71,7 +73,8 @@ export default function CatalogComponent({ tab }: { tab: Tab }) {
       (!qq || bottleName(b).toLowerCase().includes(qq) || b.name.toLowerCase().includes(qq) || b.slug.includes(qq) || (b.code ?? '').toLowerCase().includes(qq)))
     const maxOf = (b: typeof list[number], k: 'height' | 'capacity') => Math.max(...b.variants.map((v) => v[k] ?? 0))
     const minCap = (b: typeof list[number]) => Math.min(...b.variants.map((v) => v.capacity || 1e9))
-    if (sort === 'default') list = [...list].sort((a, b) => CATEGORIES.indexOf(a.cat) - CATEGORIES.indexOf(b.cat))
+    // ən çox satılan 5 məhsul həmişə əvvəldə, sonra kateqoriya sırası
+    if (sort === 'default') list = [...list].sort((a, b) => bestRank(a.slug) - bestRank(b.slug) || CATEGORIES.indexOf(a.cat) - CATEGORIES.indexOf(b.cat))
     if (sort === 'name') list = [...list].sort((a, b) => bottleName(a).localeCompare(bottleName(b), lang))
     if (sort === 'height') list = [...list].sort((a, b) => maxOf(b, 'height') - maxOf(a, 'height'))
     if (sort === 'volume') list = [...list].sort((a, b) => minCap(a) - minCap(b))
@@ -100,7 +103,7 @@ export default function CatalogComponent({ tab }: { tab: Tab }) {
   }, [kat])
 
   const resetFilters = () => { setQ(''); setParams(new URLSearchParams(), { replace: true, preventScrollReset: true }) }
-  const goTab = (k: Tab) => { setLimit(PAGE); navigate(`/mehsullar/${TAB_SLUG[k]}`, { preventScrollReset: true }) }
+  const goTab = (k: Tab) => { setLimit(PAGE); navigate(withLang(`/mehsullar/${TAB_SLUG[k]}`, lang), { preventScrollReset: true }) }
   const catBtn = (k: Category | 'all') => (
     <button key={k} type="button" className="cat-cat" aria-pressed={kat === k} onClick={() => setParam('kat', k === 'all' ? null : k)}>
       <span>{t.cats[k]}</span><small>{k === 'all' ? bottles.length : catCounts.get(k)}</small>
@@ -112,7 +115,7 @@ export default function CatalogComponent({ tab }: { tab: Tab }) {
       <div className="wrap">
         <div className="cat-tabs" role="tablist">
           {(Object.keys(c.tabs) as Tab[]).map((k) => (
-            <a key={k} href={`/mehsullar/${TAB_SLUG[k]}`} role="tab" aria-selected={tab === k}
+            <a key={k} href={withLang(`/mehsullar/${TAB_SLUG[k]}`, lang)} role="tab" aria-selected={tab === k}
               onClick={(e) => { e.preventDefault(); goTab(k) }}>
               {c.tabs[k]}<sup>{counts[k]}</sup>
             </a>
@@ -176,9 +179,12 @@ export default function CatalogComponent({ tab }: { tab: Tab }) {
           <div className="cat-grid cat-simple cat-anim" key={filterKey}>
             {(tab === 'closures' ? allClosures : labels).map((p) => (
               <article key={p.id} className="sp-card">
-                <div className="sp-img">{p.image
-                  ? <img src={p.image} alt={tx(p.name, lang)} width={400} height={300} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-                  : <span className="sp-ph" aria-hidden="true">{tx(p.name, lang).slice(0, 1)}</span>}</div>
+                <div className={`sp-img${p.cover ? ' sp-cover' : ''}`}>{p.image
+                  ? <img src={p.image} alt={tx(p.name, lang)} width={400} height={300} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+                      onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement?.classList.add('sp-empty') }} />
+                  : null}
+                  <svg className="sp-ph" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 10h20v8H14zM12 18h24l-2 6H14zM16 24h16v14a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z" /></svg>
+                </div>
                 <div className="sp-body">
                   {p.tag && <span className="sp-tag">{p.tag}</span>}
                   <h3>{tx(p.name, lang)}</h3>

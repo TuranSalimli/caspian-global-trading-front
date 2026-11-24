@@ -1,4 +1,4 @@
-import { holdReveal } from '../../lib/intro'
+import { heavyGate, holdReveal, isHeavyOpen } from '../../lib/intro'
 import { createContext, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor, Sparkles } from '@react-three/drei'
@@ -60,6 +60,9 @@ export default function BottleStage({ children, className = '', distance = 8.6, 
   const maxDpr = quality === 'high' ? Math.min(window.devicePixelRatio || 1, 1.6) : Math.min(window.devicePixelRatio || 1, 1.25)
   const [dpr, setDpr] = useState(maxDpr)
   const release = useRef<() => void>(() => {})
+  // intro loqosu yığılarkən Canvas yaradılmır (ağır iş loqo animasiyasını dondurmasın)
+  const [ready, setReady] = useState(isHeavyOpen)
+  useEffect(() => { if (!ready) heavyGate.then(() => setReady(true)) }, [ready])
   useEffect(() => {
     release.current = holdReveal()
     return () => release.current()
@@ -75,7 +78,7 @@ export default function BottleStage({ children, className = '', distance = 8.6, 
 
   return (
     <div ref={wrap} className={`stage ${className}${warm ? ' is-warm' : ''}`} role="img" aria-label={label}>
-      <Canvas
+      {ready && <Canvas
         frameloop={visible || !warm ? 'always' : 'never'}
         dpr={dpr}
         camera={{ position: [0, 0.15, distance], fov }}
@@ -116,7 +119,7 @@ export default function BottleStage({ children, className = '', distance = 8.6, 
           {sparkles && <Sparkles count={quality === 'high' ? 46 : 24} scale={[7, 4.5, 3]} position={[0, 0.2, -1]} size={2.2} speed={0.25} opacity={0.55} color="#a9dbf8" noise={0.6} />}
           <QualityCtx.Provider value={quality}>{children}</QualityCtx.Provider>
         </Suspense>
-      </Canvas>
+      </Canvas>}
     </div>
   )
 }

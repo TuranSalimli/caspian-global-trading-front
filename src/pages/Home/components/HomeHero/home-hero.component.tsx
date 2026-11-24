@@ -1,6 +1,6 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION_OK, prefersReducedMotion } from '../../../../lib/gsap'
-import { pageEnter } from '../../../../lib/intro'
+import { heavyGate, isHeavyOpen, pageEnter } from '../../../../lib/intro'
 import useTranslation from '../../../../hooks/useTranslation'
 import { useMagnetic } from '../../../../hooks/useMagnetic'
 import { Arrow, Cube } from '../../../../components/Icons/icons.component'
@@ -29,6 +29,9 @@ export default function HomeHeroComponent() {
   const REST = { fill: 0, pour: 0, cap: 1, label: 0, wax: 0, measure: 0, spin: 0, rot: 0.15, x: mobile ? 0 : 0.9, y: restY, scale: mobile ? 0.74 : 1 }
   const motion = useRef<HeroMotion>({ ...REST, tilt: 0.1, enterY: -3.4, enterRot: -0.65 })
   const [webgl] = useState(() => hasWebGL())
+  // three.js chunk-ı intro loqosu yığılandan sonra yüklənir (intro donmasın)
+  const [heavy, setHeavy] = useState(isHeavyOpen)
+  useEffect(() => { if (!heavy) heavyGate.then(() => setHeavy(true)) }, [heavy])
   const fallback = useMemo(() => silhouettePath(HILL, 100, 260), [])
 
   useGSAP(() => {
@@ -120,7 +123,7 @@ export default function HomeHeroComponent() {
 
       <div className="hero-canvas">
         <svg className="hero-fallback" viewBox="0 0 100 260" aria-hidden="true"><path d={fallback} /></svg>
-        {webgl && (
+        {webgl && heavy && (
           <Suspense fallback={null}>
             <HeroScene motion={motion} />
           </Suspense>

@@ -2,8 +2,8 @@
 .st-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
 .st-item { padding: 8px 24px 32px; border-left: 1px solid var(--line); }
 .st-item:first-child { border-left: 0; padding-left: 0; }
-.st-num { display: flex; align-items: flex-start; font-family: var(--f-display); font-size: clamp(44px, 5.2vw, 84px); font-weight: 300; letter-spacing: -0.06em; line-height: 1; }
-.st-num b { font-weight: 300; font-variant-numeric: tabular-nums; }
+.st-num { display: flex; align-items: flex-start; font-family: var(--f-display); font-size: clamp(44px, 5.2vw, 84px); font-weight: 400; letter-spacing: -0.025em; line-height: 1; }
+.st-num b { font-weight: 400; font-variant-numeric: tabular-nums; }
 .st-num span { font-size: .5em; color: var(--sky); margin-left: 4px; margin-top: .1em; }
 .st-label { margin-top: 12px; font-size: 14px; color: var(--mist); }
 
@@ -11,7 +11,7 @@
 .mq-track { display: flex; width: max-content; }
 .mq-track span {
   display: inline-flex; align-items: center; gap: 40px; padding-right: 40px; white-space: nowrap;
-  font-family: var(--f-display); font-size: clamp(28px, 4vw, 58px); font-weight: 300; letter-spacing: -0.04em; color: transparent;
+  font-family: var(--f-display); font-size: clamp(28px, 4vw, 58px); font-weight: 400; letter-spacing: -0.025em; color: transparent;
   -webkit-text-stroke: 1px rgba(169, 219, 248, .55);
 }
 .mq-track span:nth-child(3n + 1) { color: var(--foam); -webkit-text-stroke: 0; }

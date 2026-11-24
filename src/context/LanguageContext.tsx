@@ -1,37 +1,31 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { defaultLanguage, LANGS, type Language } from '../i18n'
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { type Language } from '../i18n'
 import { setCurrentLang } from '../i18n/current'
+import { langOfPath, withLang } from '../i18n/path'
 
-const KEY = 'cgt-lang'
-const HTML_LANG: Record<Language, string> = { az: 'az', en: 'en', ru: 'ru' }
-
-/** İlk dil: ?lang=en → yadda saxlanılan seçim → AZ */
-function initial(): Language {
-  try {
-    const q = new URLSearchParams(window.location.search).get('lang') as Language | null
-    if (q && LANGS.includes(q)) return q
-    const s = localStorage.getItem(KEY) as Language | null
-    if (s && LANGS.includes(s)) return s
-  } catch { /* private mode */ }
-  return defaultLanguage
+type LangState = {
+  lang: Language
+  /** Dili dəyişir — eyni səhifənin digər dildəki ünvanına keçir (/elaqe → /en/elaqe) */
+  setLang: (l: Language) => void
+  /** Daxili yolu cari dilə uyğunlaşdırır: /studio → /ru/studio */
+  localize: (path: string) => string
 }
+const Ctx = createContext<LangState>({ lang: 'az', setLang: () => {}, localize: (p) => p })
 
-type LangState = { lang: Language; setLang: (l: Language) => void }
-const Ctx = createContext<LangState>({ lang: defaultLanguage, setLang: () => {} })
-
+/** Dil URL-dən oxunur — URL yeganə mənbədir (paylaşılan link həmişə öz dilində açılır, SEO üçün hər dilin ayrıca ünvanı var) */
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, set] = useState<Language>(() => {
-    const l = initial()
-    setCurrentLang(l)
-    return l
-  })
+  const { pathname, search, hash } = useLocation()
+  const navigate = useNavigate()
+  const lang = langOfPath(pathname)
+  setCurrentLang(lang) // React-dən kənar köməkçilər (formatVolume və s.) üçün — render zamanı sinxron
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
   const setLang = useCallback((l: Language) => {
-    setCurrentLang(l)
-    set(l)
-    try { localStorage.setItem(KEY, l) } catch { /* private mode */ }
-  }, [])
-  useEffect(() => { document.documentElement.lang = HTML_LANG[lang] }, [lang])
-  const value = useMemo(() => ({ lang, setLang }), [lang, setLang])
+    if (l === lang) return
+    navigate(withLang(pathname + search + hash, l), { preventScrollReset: true })
+  }, [lang, pathname, search, hash, navigate])
+  const localize = useCallback((p: string) => withLang(p, lang), [lang])
+  const value = useMemo(() => ({ lang, setLang, localize }), [lang, setLang, localize])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

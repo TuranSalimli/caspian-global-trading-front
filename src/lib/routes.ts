@@ -18,7 +18,7 @@ export const Pages = {
 }
 
 export function preloadRoute(to: string) {
-  const path = to.split('?')[0]
+  const path = to.split('?')[0].replace(/^\/(en|ru)(?=\/|$)/, '') || '/'
   if (path === '/') return Promise.all([Pages.home.preload(), import('../pages/Home/components/HomeHero/hero-scene.component')])
   if (path.startsWith('/mehsullar/butulkalar/')) return Promise.all([Pages.product.preload(), import('../pages/Product/components/ProductViewer/product-viewer.component')])
   if (path.startsWith('/mehsullar')) return Pages.products.preload()

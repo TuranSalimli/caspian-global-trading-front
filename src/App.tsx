@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import IntroComponent from './components/Intro/intro.component'
 import NavbarComponent from './components/Navbar/navbar.component'
 import PageTransitionComponent from './components/PageTransition/page-transition.component'
@@ -14,7 +14,31 @@ import { useLang } from './context/LanguageContext'
  *  /mehsullar/butulkalar/:slug    Butulka səhifəsi (3D + texniki göstəricilər)
  *  /studio                        3D Studio
  *  /haqqimizda, /elaqe            Haqqımızda, Əlaqə
+ *
+ * Dil marşrutdan: AZ prefikssiz, /en/... və /ru/... (məs. /en/mehsullar/butulkalar/hill)
  */
+
+/** Səhifə marşrutları (nisbi) — hər dil prefiksinin altında eynidir */
+function PageRoutes() {
+  return (
+    <Routes>
+      <Route index element={<Pages.home />} />
+      <Route path="mehsullar" element={<Pages.products />} />
+      <Route path="mehsullar/butulkalar/:slug" element={<Pages.product />} />
+      <Route path="mehsullar/:kateqoriya" element={<Pages.products />} />
+      <Route path="studio" element={<Pages.studio />} />
+      <Route path="haqqimizda" element={<Pages.about />} />
+      <Route path="elaqe" element={<Pages.contact />} />
+      <Route path="*" element={<Pages.notFound />} />
+    </Routes>
+  )
+}
+
+/** /az/... → prefikssiz əsas ünvan (AZ standart dildir) */
+function AzRedirect() {
+  const { pathname, search, hash } = useLocation()
+  return <Navigate to={(pathname.replace(/^\/az(?=\/|$)/, '') || '/') + search + hash} replace />
+}
 function App() {
   const { lang } = useLang()
   return (
@@ -25,14 +49,10 @@ function App() {
       <main key={lang}>
         <Suspense fallback={<div className="page-fallback" />}>
           <Routes>
-            <Route path="/" element={<Pages.home />} />
-            <Route path="/mehsullar" element={<Pages.products />} />
-            <Route path="/mehsullar/butulkalar/:slug" element={<Pages.product />} />
-            <Route path="/mehsullar/:kateqoriya" element={<Pages.products />} />
-            <Route path="/studio" element={<Pages.studio />} />
-            <Route path="/haqqimizda" element={<Pages.about />} />
-            <Route path="/elaqe" element={<Pages.contact />} />
-            <Route path="*" element={<Pages.notFound />} />
+            <Route path="/en/*" element={<PageRoutes />} />
+            <Route path="/ru/*" element={<PageRoutes />} />
+            <Route path="/az/*" element={<AzRedirect />} />
+            <Route path="/*" element={<PageRoutes />} />
           </Routes>
         </Suspense>
       </main>

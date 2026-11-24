@@ -65,6 +65,8 @@ export type SimpleProduct = {
   text?: string | L10n
   tag?: string
   specs?: { l: L10n; v: string | L10n }[]
+  /** foto kartı tam doldursun (object-fit: cover) */
+  cover?: boolean
 }
 
 export type WaxColor = {

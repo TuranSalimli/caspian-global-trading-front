@@ -1,3 +1,4 @@
+import { stripLang } from '../../i18n/path'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap'
@@ -16,7 +17,8 @@ export default function NavbarComponent() {
   const { pathname } = useLocation()
   useMagnetic(ctaRef)
 
-  const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
+  const path = stripLang(pathname)
+  const isActive = (to: string) => (to === '/' ? path === '/' : path.startsWith(to))
 
   // Aşağı scroll → gizlənir, yuxarı → qayıdır. Tween yalnız vəziyyət dəyişəndə yaranır.
   useGSAP(() => {

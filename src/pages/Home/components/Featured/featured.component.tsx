@@ -5,13 +5,14 @@ import { useApp } from '../../../../context/AppContext'
 import ProductCard from '../../../../components/ProductCard/product-card.component'
 import TransitionLink from '../../../../components/TransitionLink/transition-link.component'
 import { Arrow } from '../../../../components/Icons/icons.component'
+import { BEST_SELLERS } from '../../../../data/best-sellers'
 import './featured.css'
 
 /**
- * Ən çox satılanlar — sıra ilə. Siyahını dəyişmək üçün slug-ları burada yeniləyin.
- * Admin paneldə "featured" işarələnmiş butulkalar varsa, onlar istifadə olunur.
+ * Ən çox satılanlar — sıra ilə: əvvəl 5 ən çox satılan (data/best-sellers.ts), sonra digər seçilmişlər.
+ * Admin paneldə "featured" işarələnmiş butulkalar da bunlardan sonra əlavə olunur.
  */
-const PICKS = ['hill', 'roll', 'arina', 'vega', 'cub', 'gradus', 'crown', 'bordo']
+const PICKS = [...BEST_SELLERS, 'hill', 'roll', 'gradus', 'crown', 'bordo']
 
 /** Seçilmiş butulkalar — üfüqi lent (native scroll + snap, siçanla sürüşdürmək olur) */
 export default function FeaturedComponent() {
@@ -21,8 +22,9 @@ export default function FeaturedComponent() {
   const rail = useRef<HTMLDivElement>(null)
   useReveal(ref)
   const { bottles } = useApp()
-  const marked = bottles.filter((b) => b.featured)
-  const list = (marked.length >= 4 ? marked.slice(0, 8) : PICKS.map((s) => bottles.find((b) => b.slug === s)).filter(Boolean)) as typeof bottles
+  const picked = PICKS.map((s) => bottles.find((b) => b.slug === s)).filter(Boolean) as typeof bottles
+  const marked = bottles.filter((b) => b.featured && !PICKS.includes(b.slug))
+  const list = [...picked.slice(0, BEST_SELLERS.length), ...marked, ...picked.slice(BEST_SELLERS.length)].slice(0, 10)
 
   // siçanla "drag to scroll" (yalnız pointer: fine)
   useEffect(() => {

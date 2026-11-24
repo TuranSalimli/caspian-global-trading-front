@@ -1,0 +1,31 @@
+/* Studiya fonu (3D baxışdakı fonla eyni): divar, projektor işığı, döşəmə və işıq dairəsi */
+.shot { position: absolute; inset: 0; }
+.shot-defs { position: absolute; width: 0; height: 0; }
+/* butulkanın dayandığı sahə: döşəmə xətti ~ 78% hündürlükdə */
+.shot-area {
+  position: absolute; left: 9%; right: 9%; top: 12%; bottom: 22%;
+  container-type: size; display: flex; align-items: flex-end; justify-content: center;
+}
+.shot-fig {
+  --ar: .3;
+  position: relative; flex: none; overflow: hidden;
+  /* konteynerə sığan ən böyük ölçü, proporsiya qorunur (mobil/desktop fərqi yoxdur) */
+  width: min(100cqw, 100cqh * var(--ar)); aspect-ratio: var(--ar);
+  /* döşəmədə yumşaq əks */
+  -webkit-box-reflect: below 3px linear-gradient(transparent 72%, rgba(255, 255, 255, .16));
+  animation: shotIn .9s cubic-bezier(.2, .8, .2, 1) both;
+}
+.shot-fig img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 50% 100%; }
+.shot-keyed .shot-fig img { inset: auto; filter: url(#shot-key) drop-shadow(0 0 1px rgba(160, 210, 240, .25)); }
+.shot-shadow {
+  position: absolute; left: 50%; top: 77.6%; width: min(46%, 260px); height: 22px; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 6, 12, .75), transparent); pointer-events: none;
+}
+/* çertyoj: blueprint — ağ fon itir, xətlər açıq göy */
+.shot-drawing .shot-area { top: 9%; bottom: 9%; align-items: center; }
+.shot-drawing .shot-fig { -webkit-box-reflect: none; }
+.shot-drawing .shot-fig img { filter: invert(1) hue-rotate(180deg) brightness(1.15) contrast(1.1); mix-blend-mode: screen; opacity: .92; }
+@keyframes shotIn { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .shot-fig { animation: none; } }
+/* hazır fonsuz foto: proporsiya məlumdur, filtr yoxdur */
+.shot-cut .shot-fig img { object-position: 50% 100%; }

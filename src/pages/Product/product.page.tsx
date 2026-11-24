@@ -7,9 +7,9 @@ import { usePage } from '../../hooks/usePage'
 import { useReveal } from '../../hooks/useReveal'
 import useTranslation from '../../hooks/useTranslation'
 import { useApp } from '../../context/AppContext'
-import { bottleName, formatVolume, type Bottle, type BottleVariant } from '../../data/products'
+import { bottleName, formatVolume, type Bottle } from '../../data/products'
 import { silhouettePath, specFor } from '../../lib/bottle-profile'
-import type { ClosureKey } from '../../components/Bottle3D/presets'
+import { loadGrid } from '../../lib/bottle-grid'
 import TransitionLink from '../../components/TransitionLink/transition-link.component'
 import ProductCard from '../../components/ProductCard/product-card.component'
 import CtaBand from '../../components/CtaBand/cta-band.component'
@@ -17,15 +17,10 @@ import { Arrow, Check, Cube, Drag } from '../../components/Icons/icons.component
 import NotFoundPage from '../NotFound/not-found.page'
 import './product.css'
 
+import ProductShot from './components/ProductShot/product-shot.component'
+import { cutoutOf } from '../../data/photo-cutouts'
 const ProductViewer = lazy(() => import('./components/ProductViewer/product-viewer.component'))
 
-function closureFor(v: BottleVariant, b: Bottle): ClosureKey {
-  const f = (v.finish ?? '').toLowerCase()
-  if (b.series === 'sarab') return f.includes('screw') ? 'screw' : 'none'
-  if (f.includes('camus') || f.includes('ş')) return 'camus'
-  if (f.includes('gpi') || f.includes('vint') || f.includes('(b)')) return 'screw'
-  return b.series === 'premium' ? 'camus' : 'screw'
-}
 
 export default function ProductPage() {
   const { slug } = useParams()
@@ -51,6 +46,7 @@ function ProductView({ bottle }: { bottle: Bottle }) {
   const v = bottle.variants[vi] ?? bottle.variants[0]
   // fotodan çıxarılmış real kontur + real ölçülər
   const spec = useMemo(() => specFor(bottle, v), [bottle, v])
+  useMemo(() => { void loadGrid(bottle.id) }, [bottle.id]) // zavod modelini əvvəlcədən yüklə
   const est = spec.estimated
   const dims = { height: spec.height, diameter: spec.diameter }
   const cols = (['height', 'weight', 'diameter', 'size', 'fill', 'neck', 'finish'] as const).filter((k) => bottle.variants.some((x) => x[k]))
@@ -105,14 +101,14 @@ function ProductView({ bottle }: { bottle: Bottle }) {
               <>
                 <svg className="pd-sil" viewBox="0 0 100 220" aria-hidden="true"><path d={silhouette} /></svg>
                 <Suspense fallback={null}>
-                  <ProductViewer spec={spec} closure={closureFor(v, bottle)} glass={bottle.glass} label={`${name} 3D`} />
+                  <ProductViewer spec={spec} glass={bottle.glass} label={`${name} 3D`} />
                 </Suspense>
                 <p className="pd-hint"><Drag size={15} />{t.studio.hint}</p>
               </>
             ) : view === 'drawing' && bottle.drawing ? (
-              <img className="pd-photo pd-drawing" src={bottle.drawing} alt={`${name} — ${p.drawing}`} referrerPolicy="no-referrer" />
+              <ProductShot key="drawing" id={bottle.id} kind="drawing" src={bottle.drawing} alt={`${name} — ${p.drawing}`} />
             ) : imgOk ? (
-              <img className="pd-photo" src={bottle.image} alt={name} referrerPolicy="no-referrer" onError={() => setImgOk(false)} />
+              <ProductShot key="photo" id={bottle.id} src={bottle.image} alt={name} cutout={cutoutOf(bottle)} onError={() => setImgOk(false)} />
             ) : (
               <svg className="pd-sil pd-sil-static" viewBox="0 0 100 220" aria-hidden="true"><path d={silhouette} /></svg>
             )}

@@ -22,8 +22,8 @@
   flex: 0 0 min(360px, 72vw); display: grid; align-content: start; gap: 18px; padding: 30px 28px 34px; border-radius: 28px;
   border: 1px solid var(--line); background: linear-gradient(180deg, rgba(123, 196, 241, .06), rgba(123, 196, 241, .01));
 }
-.pr-k { font-family: var(--f-display); font-size: 64px; font-weight: 300; letter-spacing: -0.06em; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--sky); }
-.pr-step h3 { font-size: 30px; font-weight: 400; letter-spacing: -0.04em; }
+.pr-k { font-family: var(--f-display); font-size: 64px; font-weight: 400; letter-spacing: -0.025em; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--sky); }
+.pr-step h3 { font-size: 30px; font-weight: 400; letter-spacing: -0.025em; }
 .pr-step ul { list-style: none; margin: 0; padding: 0; display: grid; }
 .pr-step li { padding: 11px 0; border-top: 1px solid var(--line); color: var(--mist); font-size: 15px; display: flex; gap: 10px; align-items: center; }
 .pr-step li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sky); flex: none; }

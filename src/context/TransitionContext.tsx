@@ -4,6 +4,8 @@ import { ScrollTrigger, prefersReducedMotion } from '../lib/gsap'
 import { curtain } from '../components/PageTransition/page-transition.component'
 import { whenWarm } from '../lib/intro'
 import { preloadRoute } from '../lib/routes'
+import { getLang } from '../i18n/current'
+import { stripLang, withLang } from '../i18n/path'
 
 type TransitionState = {
   /** Səhifəyə pərdə animasiyası ilə keçid */
@@ -28,7 +30,9 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   }, [])
 
-  const go = useCallback((to: string) => {
+  const go = useCallback((path: string) => {
+    // daxili yollar həmişə cari dildə açılır (/studio → /en/studio)
+    const to = withLang(path, getLang())
     const url = new URL(to, window.location.origin)
     const same = url.pathname === loc.current.pathname && url.search === loc.current.search
     if (same) {
@@ -39,7 +43,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     if (prefersReducedMotion()) { navigate(to); return }
     busy.current = true
     // pərdə örtülənə qədər yeni səhifənin kodu yüklənir
-    const ready = Promise.resolve(preloadRoute(url.pathname)).catch(() => undefined)
+    const ready = Promise.resolve(preloadRoute(stripLang(url.pathname))).catch(() => undefined)
     Promise.all([curtain.cover(), ready]).then(() => {
       covered.current = true
       navigate(to)
