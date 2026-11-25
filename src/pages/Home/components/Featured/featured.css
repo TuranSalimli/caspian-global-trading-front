@@ -1,4 +1,4 @@
-.featured { padding: 130px 0 120px; border-radius: 40px; margin-bottom: -40px; position: relative; z-index: 3; }
+.featured { padding: 130px 0 120px; border-radius: 0; margin-bottom: -40px; position: relative; z-index: 3; }
 .fe-head { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 40px; margin-bottom: 44px; }
 .fe-head .eyebrow { margin-bottom: 20px; }
 .fe-side { display: grid; gap: 22px; justify-items: start; }

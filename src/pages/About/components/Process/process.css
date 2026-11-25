@@ -1,5 +1,5 @@
 /* ---------- istehsal: üfüqi scroll ---------- */
-.process { background: var(--ink-900); border-radius: 40px 40px 0 0; margin-top: -40px; z-index: 3; }
+.process { background: var(--ink-900); border-radius: 0; margin-top: -40px; z-index: 3; }
 .pr-pin { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 110px 0 40px; overflow: hidden; }
 .pr-head { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 40px; margin-bottom: 40px; }
 .pr-head .eyebrow { margin-bottom: 20px; }

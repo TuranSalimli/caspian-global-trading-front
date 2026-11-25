@@ -130,7 +130,7 @@ section { position: relative; }
 /* açıq "buzlaq" vərəq */
 .paper {
   background: var(--glacier); color: var(--paper-ink);
-  border-radius: 40px 40px 0 0; margin-top: -40px; z-index: 2; color-scheme: light;
+  border-radius: 0; margin-top: -40px; z-index: 2; color-scheme: light;
 }
 .paper + .paper { border-radius: 0; margin-top: 0; }
 

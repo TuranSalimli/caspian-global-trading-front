@@ -1,5 +1,5 @@
 .contact {
-  padding: 90px 0 150px; border-radius: 40px 40px 0 0; margin-top: -40px; z-index: 3;
+  padding: 90px 0 150px; border-radius: 0; margin-top: -40px; z-index: 3;
   background: radial-gradient(70% 60% at 85% 20%, rgba(4, 103, 158, .3), transparent 70%), var(--ink-900);
 }
 .ct-grid { display: grid; grid-template-columns: 1fr minmax(0, 560px); gap: 60px; align-items: start; }
