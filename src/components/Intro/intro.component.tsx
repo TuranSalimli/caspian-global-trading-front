@@ -39,13 +39,13 @@ export default function Intro() {
       .addPause(1.75, () => {
         allowHeavy()
         // səhnə isindi → kadrlar sabitləşənə qədər gözlə (3 ardıcıl sürətli kadr, maks. 1.5 san) → pərdə rəvan açılır
-        whenSceneWarm(/^\/(en|ru)?\/?$/.test(window.location.pathname) ? 1800 : 300, 2200).then(() => {
+        whenSceneWarm(/^\/(en|ru)?\/?$/.test(window.location.pathname) ? 900 : 200, 1200).then(() => {
           const t0 = performance.now()
           let last = t0, calm = 0
           const step = (now: number) => {
             calm = now - last < 40 ? calm + 1 : 0
             last = now
-            if (calm >= 3 || now - t0 > 1500) tl.resume()
+            if (calm >= 3 || now - t0 > 600) tl.resume()
             else requestAnimationFrame(step)
           }
           requestAnimationFrame(step)
@@ -56,6 +56,7 @@ export default function Intro() {
       .to('.intro-cap', { autoAlpha: 0, duration: 0.3 }, '<')
       .to(ref.current, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 0%, 0% 22%)', duration: 1.05, ease: 'expo.inOut' }, '-=0.15')
       .add(markIntroDone, '-=0.7')
+    tl.timeScale(1.4) // giriş daha tez açılır (eyni animasiya, sürətli)
   }, { scope: ref })
 
   if (!show) return null

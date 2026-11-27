@@ -1,0 +1,23 @@
+/* İdxal-ixrac — kataloqun kart üslubu (catalog.css) + şəkil seçimi */
+.trade .tr-card .sp-img { aspect-ratio: 4 / 3.4; padding: 0; background: #f2f4f6; }
+/* əsas şəkil sahəyə tam sığır (hündür butulka/qutu kəsilmir); ağ/boz fonlar vahid tona qarışır */
+.trade .tr-card .sp-img > img { position: absolute; inset: 22px 22px 30px; width: calc(100% - 44px); height: calc(100% - 52px); object-fit: contain; mix-blend-mode: multiply; animation: tr-in .45s var(--ease-out); }
+.trade .tr-card .sp-cover > img { inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
+@keyframes tr-in { from { opacity: 0; } to { opacity: 1; } }
+.tr-thumbs { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1; display: flex; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(255, 255, 255, .92); box-shadow: 0 8px 24px -12px rgba(0, 56, 89, .35); }
+.trade .tr-card .sp-img:has(.tr-thumbs) > img:not(.sp-cover > img) { bottom: 62px; height: calc(100% - 84px); }
+.tr-thumbs button { width: 38px; height: 38px; padding: 0; border: 1px solid rgba(6, 36, 58, .1); border-radius: 9px; background: #fff; overflow: hidden; opacity: .55; transition: opacity .3s, border-color .3s; }
+.tr-thumbs button img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; transform: none !important; }
+.tr-thumbs button[aria-pressed='true'], .tr-thumbs button:hover { opacity: 1; border-color: var(--navy); }
+
+/* mobil: kataloqdakı kimi üfüqi kart — şəkil seçimi kiçik nöqtələrlə */
+@media (max-width: 640px) {
+  .trade .tr-card .sp-img { width: 124px; aspect-ratio: auto; min-height: 150px; }
+  .trade .tr-card .sp-img > img { inset: 10px 10px 14px; width: calc(100% - 20px); height: calc(100% - 24px); }
+  .trade .tr-card .sp-img:has(.tr-thumbs) > img:not(.sp-cover > img) { height: calc(100% - 44px); }
+  .trade .tr-card .sp-cover > img { inset: 0; width: 100%; height: 100%; }
+  .tr-thumbs { bottom: 8px; gap: 4px; padding: 5px 7px; border-radius: 99px; }
+  .tr-thumbs button { width: 8px; height: 8px; border-radius: 50%; border: 0; background: var(--navy); opacity: .25; }
+  .tr-thumbs button img { display: none; }
+  .tr-thumbs button[aria-pressed='true'] { opacity: 1; }
+}

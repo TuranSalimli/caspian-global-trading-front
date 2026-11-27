@@ -5,8 +5,6 @@
 .ft-cols h4 { font-family: var(--f-body); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--mist); font-weight: 400; margin-bottom: 14px; }
 .ft-cols a, .ft-cols p { display: block; padding: 4px 0; color: var(--foam); font-size: 15px; transition: color .3s; }
 .ft-cols a:hover { color: var(--sky); }
-.ft-big { padding: 20px 0 40px; border-top: 1px solid var(--line); }
-.ft-big .logo { width: 100%; }
 .ft-bottom { display: flex; justify-content: space-between; gap: 20px; font-size: 13px; color: var(--mist); padding-top: 20px; border-top: 1px solid var(--line); }
 .ft-up { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: inherit; padding: 0; font-size: inherit; }
 .ft-up svg { transform: rotate(180deg); }

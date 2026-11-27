@@ -1,6 +1,9 @@
 // Saytın bütün Azərbaycan dilindəki mətnləri.
 // Yeni dil əlavə etmək üçün: locales/en.ts (eyni struktur) → i18n/index.ts-ə əlavə edin.
 
+/** Menyu bəndi; children olduqda açılan siyahı */
+export type NavItem = { to: string; label: string; children?: { to: string; label: string; desc: string }[] }
+
 const contact = {
   email: 'info@caspianglobaltrading.com',
   phone: '+994 50 212 01 06',
@@ -11,14 +14,19 @@ const contact = {
 }
 
 //test console log
-console.log("test")
 
 export const az = {
   lang: { label: 'Dil', name: 'Azərbaycan' },
   meta: { site: 'Premium Şüşə Qablaşdırma Həlləri', intro: 'Premium şüşə qablaşdırma', statsAria: 'Rəqəmlərlə', heroModel: '3D şüşə butulka — HILL 0,7 L', heroNote: ['Real ölçülər. Real material.', 'İstənilən konfiqurasiya.'], countries: '50+ ölkə', rank: 'yer' },
-  nav: [
+  nav: <NavItem[]>[
     { to: '/', label: 'Ana səhifə' },
-    { to: '/mehsullar', label: 'Məhsullar' },
+    {
+      to: '/mehsullar', label: 'İdxal-İxrac',
+      children: [
+        { to: '/mehsullar', label: 'Şüşə qablaşdırma', desc: 'Butulka, qapaq, etiket, möhür mumu' },
+        { to: '/idxal-ixrac', label: 'Qida və içkilər', desc: 'İçkilər, dəniz məhsulları, bitki yağları' },
+      ],
+    },
     { to: '/studio', label: '3D Studio' },
     { to: '/haqqimizda', label: 'Haqqımızda' },
     { to: '/elaqe', label: 'Əlaqə' },
@@ -38,9 +46,9 @@ export const az = {
   },
 
   hero: {
-    eyebrow: 'Premium şüşə qablaşdırma · Bakı',
-    titleLines: ['Brendinizin', 'şüşədəki', 'imzası.'],
-    text: 'Caspian Global Trading içki brendləri üçün premium şüşə butulkalar, qapaqlar, etiketlər və möhür mumu tədarük edir — dizayndan seriya istehsalına və çatdırılmaya qədər.',
+    eyebrow: 'İdxal · İxrac · Şüşə qablaşdırma · Bakı',
+    titleLines: ['Şüşədən', 'sərhədlərə', 'qədər.'],
+    text: 'Caspian Global Trading idxal-ixrac şirkətidir: içki brendləri üçün premium şüşə butulka, qapaq, etiket və möhür mumu, eləcə də içkilər, dəniz məhsulları və bitki yağları tədarük edir — sifarişdən çatdırılmaya qədər.',
     ctaCatalog: 'Kataloqa bax',
     ctaStudio: '3D Studionu aç',
     scroll: 'Scroll',
@@ -249,8 +257,18 @@ export const az = {
     button: 'Təklif al',
   },
 
+  trade: {
+    categories: 'Kateqoriyalar',
+    cats: { all: 'Hamısı', drinks: 'İçkilər', seafood: 'Dəniz məhsulları', oils: 'Bitki yağları' },
+    found: 'məhsul',
+    item: 'İdxal-ixrac məhsulu',
+    note: 'Qiymət, minimal sifariş həcmi və çatdırılma şərtləri sorğu əsasında hazırlanır.',
+    photo: 'Şəkil',
+  },
+
   pages: {
     products: { eyebrow: 'Kataloq', title: 'Məhsullar', text: 'Butulkalar, qapaqlar, etiketlər və möhür mumu — bütün məhsullar real texniki göstəricilərlə.' },
+    trade: { eyebrow: 'İdxal · İxrac', title: 'Qida və içkilər', text: 'Şüşə qablaşdırmadan əlavə, içkilər, dəniz məhsulları və bitki yağlarının idxalı və ixracı — tədarükdən gömrük rəsmiləşdirməsinə və çatdırılmaya qədər.' },
     studio: { eyebrow: '3D Studio', title: 'Butulkanızı yığın', text: 'Model, həcm, şüşə rəngi, qapaq və mum möhürü seçin, etiketə brendinizin adını yazın.' },
     about: { eyebrow: 'Haqqımızda', title: 'Azərbaycandan dünyaya', text: 'Ticarət, daşıma, qablaşdırma və investisiya sahəsində etibarlı biznes tərəfdaşınız. Bazarınızı Caspian Global Trading ilə genişləndirin.' },
     contact: { eyebrow: 'Əlaqə', title: 'Bizimlə əlaqə', text: 'Brendiniz üçün ideal şüşə qablaşdırmanı birlikdə tapaq.' },

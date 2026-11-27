@@ -12,6 +12,7 @@ import { useLang } from './context/LanguageContext'
  *  /                              Ana səhifə
  *  /mehsullar[/:kateqoriya]       Kataloq (butulkalar, qapaqlar, etiketler, mohur-mumu)
  *  /mehsullar/butulkalar/:slug    Butulka səhifəsi (3D + texniki göstəricilər)
+ *  /idxal-ixrac[?kat=]             İdxal-ixrac məhsulları (içkilər, dəniz məhsulları, bitki yağları)
  *  /studio                        3D Studio
  *  /haqqimizda, /elaqe            Haqqımızda, Əlaqə
  *
@@ -26,6 +27,7 @@ function PageRoutes() {
       <Route path="mehsullar" element={<Pages.products />} />
       <Route path="mehsullar/butulkalar/:slug" element={<Pages.product />} />
       <Route path="mehsullar/:kateqoriya" element={<Pages.products />} />
+      <Route path="idxal-ixrac" element={<Pages.trade />} />
       <Route path="studio" element={<Pages.studio />} />
       <Route path="haqqimizda" element={<Pages.about />} />
       <Route path="elaqe" element={<Pages.contact />} />

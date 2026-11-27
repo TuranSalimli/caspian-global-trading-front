@@ -15,7 +15,13 @@ export const en: Dictionary = {
   meta: { site: 'Premium Glass Packaging Solutions', intro: 'Premium glass packaging', statsAria: 'In numbers', heroModel: '3D glass bottle — HILL 0.7 L', heroNote: ['Real dimensions. Real material.', 'Any configuration.'], countries: '50+ countries', rank: 'place' },
   nav: [
     { to: '/', label: 'Home' },
-    { to: '/mehsullar', label: 'Products' },
+    {
+      to: '/mehsullar', label: 'Import & Export',
+      children: [
+        { to: '/mehsullar', label: 'Glass packaging', desc: 'Bottles, closures, labels, sealing wax' },
+        { to: '/idxal-ixrac', label: 'Food & beverages', desc: 'Beverages, seafood, vegetable oils' },
+      ],
+    },
     { to: '/studio', label: '3D Studio' },
     { to: '/haqqimizda', label: 'About us' },
     { to: '/elaqe', label: 'Contact' },
@@ -35,9 +41,9 @@ export const en: Dictionary = {
   },
 
   hero: {
-    eyebrow: 'Premium glass packaging · Baku',
-    titleLines: ['Your brand’s', 'signature', 'in glass.'],
-    text: 'Caspian Global Trading supplies premium glass bottles, closures, labels and sealing wax for beverage brands — from design to series production and delivery.',
+    eyebrow: 'Import · Export · Glass packaging · Baku',
+    titleLines: ['From glass', 'to global', 'trade.'],
+    text: 'Caspian Global Trading is an import-export company: premium glass bottles, closures, labels and sealing wax for beverage brands, plus beverages, seafood and vegetable oils — from order to delivery.',
     ctaCatalog: 'Browse catalogue',
     ctaStudio: 'Open 3D Studio',
     scroll: 'Scroll',
@@ -246,8 +252,18 @@ export const en: Dictionary = {
     button: 'Get a quote',
   },
 
+  trade: {
+    categories: 'Categories',
+    cats: { all: 'All', drinks: 'Beverages', seafood: 'Seafood', oils: 'Vegetable oils' },
+    found: 'products',
+    item: 'Import-export product',
+    note: 'Prices, minimum order quantities and delivery terms are prepared on request.',
+    photo: 'Photo',
+  },
+
   pages: {
     products: { eyebrow: 'Catalogue', title: 'Products', text: 'Bottles, jars, closures, labels and sealing wax — every product with real technical data.' },
+    trade: { eyebrow: 'Import · Export', title: 'Food & beverages', text: 'Beyond glass packaging, we import and export beverages, seafood and vegetable oils — from sourcing to customs clearance and delivery.' },
     studio: { eyebrow: '3D Studio', title: 'Build your bottle', text: 'Choose the model, volume, glass colour, closure and wax seal, and put your brand name on the label.' },
     about: { eyebrow: 'About us', title: 'From Azerbaijan to the world', text: 'Your reliable business partner in trade, transport, packaging and investment. Grow your market with Caspian Global Trading.' },
     contact: { eyebrow: 'Contact', title: 'Contact us', text: 'Let’s find the ideal glass packaging for your brand together.' },

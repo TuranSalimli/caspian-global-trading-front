@@ -7,6 +7,7 @@ import useTranslation from '../../hooks/useTranslation'
 import Logo from '../Logo/logo.component'
 import TransitionLink from '../TransitionLink/transition-link.component'
 import LangSwitch from '../LangSwitch/lang-switch.component'
+import type { NavItem } from '../../locales/az'
 import './navbar.css'
 
 export default function NavbarComponent() {
@@ -19,6 +20,8 @@ export default function NavbarComponent() {
 
   const path = stripLang(pathname)
   const isActive = (to: string) => (to === '/' ? path === '/' : path.startsWith(to))
+  const groupActive = (n: NavItem) => (n.children ? n.children.some((c) => isActive(c.to)) : isActive(n.to))
+  const [dd, setDd] = useState(false) // açılan siyahı (toxunma ekranları üçün klik ilə də)
 
   // Aşağı scroll → gizlənir, yuxarı → qayıdır. Tween yalnız vəziyyət dəyişəndə yaranır.
   useGSAP(() => {
@@ -44,6 +47,7 @@ export default function NavbarComponent() {
   // səhifə dəyişəndə: menyu bağlanır, header görünür
   useEffect(() => {
     setMenu(false)
+    setDd(false)
     gsap.to(ref.current, { yPercent: 0, duration: 0.3, overwrite: true })
   }, [pathname])
 
@@ -54,7 +58,23 @@ export default function NavbarComponent() {
           <Logo variant="light" decorative />
         </TransitionLink>
         <nav className="nav" aria-label={t.common.mainMenu}>
-          {t.nav.map((n) => (
+          {t.nav.map((n) => n.children ? (
+            // İdxal-İxrac: şüşə qablaşdırma + qida və içkilər
+            <div key={n.label} className={`nav-dd${dd ? ' open' : ''}`} onMouseLeave={() => setDd(false)}>
+              <button type="button" className={`nav-dd-btn${groupActive(n) ? ' is-active' : ''}`} aria-expanded={dd} aria-haspopup="true"
+                onClick={() => setDd((v) => !v)} onMouseEnter={() => setDd(true)}>
+                <span data-text={n.label}>{n.label}</span>
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>
+              </button>
+              <div className="nav-dd-menu">
+                {n.children.map((c) => (
+                  <TransitionLink key={c.to} to={c.to} className={isActive(c.to) ? 'is-active' : ''} aria-current={isActive(c.to) ? 'page' : undefined} onClick={() => setDd(false)}>
+                    <b>{c.label}</b><small>{c.desc}</small>
+                  </TransitionLink>
+                ))}
+              </div>
+            </div>
+          ) : (
             <TransitionLink key={n.to} to={n.to} className={isActive(n.to) ? 'is-active' : ''} aria-current={isActive(n.to) ? 'page' : undefined}>
               <span data-text={n.label}>{n.label}</span>
             </TransitionLink>
@@ -69,7 +89,16 @@ export default function NavbarComponent() {
         </div>
       </div>
       <nav className="mnav" aria-label={t.common.mobileMenu} hidden={!menu}>
-        {t.nav.map((n, i) => (
+        {t.nav.map((n, i) => n.children ? (
+          <div key={n.label} className="mnav-group">
+            <p className={groupActive(n) ? 'is-active' : ''}><small>0{i + 1}</small>{n.label}</p>
+            {n.children.map((c) => (
+              <TransitionLink key={c.to} to={c.to} className={`mnav-sub${isActive(c.to) ? ' is-active' : ''}`}>
+                {c.label}<small>{c.desc}</small>
+              </TransitionLink>
+            ))}
+          </div>
+        ) : (
           <TransitionLink key={n.to} to={n.to} className={isActive(n.to) ? 'is-active' : ''}>
             <small>0{i + 1}</small>{n.label}
           </TransitionLink>

@@ -38,7 +38,8 @@
 .ht-line.l1 { font-style: normal; color: var(--sky); padding-left: .9em; }
 .ht-line.l2 { padding-left: .3em; }
 .ht-char { display: inline-block; }
-.hero-text { max-width: 46ch; }
+.hero-eyebrow { text-shadow: 0 1px 2px rgba(1, 10, 18, .6), 0 0 16px rgba(1, 10, 18, .75); }
+.hero-text { max-width: 46ch; color: var(--foam); text-shadow: 0 1px 2px rgba(1, 10, 18, .55), 0 2px 18px rgba(1, 10, 18, .7); } /* işıq xətlərinin üstündə də oxunsun */
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .hero-meta {
@@ -117,7 +118,8 @@
   .hero-specs .sp0, .hero-specs .sp1 { left: auto; right: 14px; }
   .hero-specs .sp2, .hero-specs .sp3 { right: auto; left: 14px; }
   .hero-specs .sp0 { top: 14%; } .hero-specs .sp1 { top: 56%; } .hero-specs .sp2 { top: 30%; } .hero-specs .sp3 { top: 70%; }
-  .hero-final { top: auto; bottom: 26px; margin: 0; }
+  /* son kadr: mətn və düymə bölmənin kənarına yapışmasın, aşağıda rahat boşluq qalsın */
+  .hero-final { top: auto; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); margin: 0; gap: 18px; }
   .hero-final p { font-size: 22px; }
   .hero-meta { display: none; }
 }
