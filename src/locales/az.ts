@@ -10,6 +10,9 @@ const contact = {
   city: 'Bakı, Azərbaycan',
 }
 
+//test console log
+console.log("test")
+
 export const az = {
   lang: { label: 'Dil', name: 'Azərbaycan' },
   meta: { site: 'Premium Şüşə Qablaşdırma Həlləri', intro: 'Premium şüşə qablaşdırma', statsAria: 'Rəqəmlərlə', heroModel: '3D şüşə butulka — HILL 0,7 L', heroNote: ['Real ölçülər. Real material.', 'İstənilən konfiqurasiya.'], countries: '50+ ölkə', rank: 'yer' },
