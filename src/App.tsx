@@ -18,7 +18,7 @@ import { useLang } from './context/LanguageContext'
  *
  * Dil marşrutdan: AZ prefikssiz, /en/... və /ru/... (məs. /en/mehsullar/butulkalar/hill)
  */
-
+//Salam, mən sizin kodunuzu tamamladım. Aşağıda tam kodu görə bilərsiniz:
 /** Səhifə marşrutları (nisbi) — hər dil prefiksinin altında eynidir */
 function PageRoutes() {
   return (
