@@ -246,7 +246,7 @@ export const closures: SimpleProduct[] = [
 ]
 
 /* ---------------------------------------------------------------- Etiketlər */
-const P = 'https://pressrost.ru/assets/images/Products/alco/'
+export const P = 'https://pressrost.ru/assets/images/Products/alco/'
 export const labels: SimpleProduct[] = [
 ]
 
