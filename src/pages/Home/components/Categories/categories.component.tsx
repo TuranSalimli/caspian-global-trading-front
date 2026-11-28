@@ -7,6 +7,7 @@ import { closures, labels, waxColors } from '../../../../data/products'
 import { silhouettePath, specFor } from '../../../../lib/bottle-profile'
 import TransitionLink from '../../../../components/TransitionLink/transition-link.component'
 import { Arrow } from '../../../../components/Icons/icons.component'
+import { getLang } from '../../../../i18n/current'
 import './categories.css'
 
 /** 4 kateqoriya plitəsi — hər biri öz səhifəsinə aparır. Giriş: plitələr loqo qanadı bucağı ilə açılır */
@@ -19,7 +20,7 @@ export default function CategoriesComponent() {
   const meta = [
     { count: bottles.length, img: bottles[0]?.image },
     { count: closures.length, img: closures[0].image },
-    { count: labels.length, img: labels[0].image },
+    { count: labels.length, img: labels[0]?.image },
     { count: waxColors.length, img: waxColors[0].image, swatches: waxColors.filter((_, i) => i % 7 === 0).slice(0, 9) },
   ]
 
@@ -54,13 +55,15 @@ export default function CategoriesComponent() {
                 )}
                 {meta[i].swatches ? (
                   <div className="cg-swatches">{meta[i].swatches!.map((w) => <i key={w.id} style={{ background: w.hex }} />)}</div>
+                ) : !meta[i].img ? (
+                  <span className="cg-soon">{({ az: 'Tezliklə', en: 'Coming soon', ru: 'Скоро' } as Record<string, string>)[getLang()] ?? 'Tezliklə'}</span>
                 ) : (
                   <img src={meta[i].img} alt="" width={360} height={360} loading="lazy" decoding="async" referrerPolicy="no-referrer"
                     onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
                 )}
               </div>
               <div className="cg-body">
-                <h3>{it.t}<sup>{meta[i].count}</sup></h3>
+                <h3>{it.t}{meta[i].count > 0 && <sup>{meta[i].count}</sup>}</h3>
                 <p>{it.d}</p>
                 <span className="cg-go"><Arrow /></span>
               </div>

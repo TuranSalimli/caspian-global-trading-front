@@ -44,3 +44,5 @@
   .cg-tile { min-height: 300px; }
   .cg-tile.t0 .cg-img img { max-height: 200px; }
 }
+
+.cg-soon { font-family: var(--f-display); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); border: 1px dashed rgba(123, 196, 241, .4); border-radius: 999px; padding: 10px 22px; background: rgba(123, 196, 241, .06); }

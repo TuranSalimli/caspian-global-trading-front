@@ -248,11 +248,6 @@ export const closures: SimpleProduct[] = [
 /* ---------------------------------------------------------------- Etiketlər */
 const P = 'https://pressrost.ru/assets/images/Products/alco/'
 export const labels: SimpleProduct[] = [
-  { id: 1810, image: P + 'etiketka-alkogol-6.jpg', tag: 'Alcohol', name: t3('Spirtli içki etiketləri', 'Spirits labels', 'Этикетки для алкоголя') },
-  { id: 1811, image: P + 'etiketka-alkogol-1.jpg', tag: 'Vodka', name: t3('Araq etiketləri — I', 'Vodka labels — I', 'Этикетки для водки — I') },
-  { id: 1812, image: P + 'etiketka-alkogol-2.jpg', tag: 'Vodka', name: t3('Araq etiketləri — II', 'Vodka labels — II', 'Этикетки для водки — II') },
-  { id: 1813, image: P + 'etiketka-alkogol-4.jpg', tag: 'Vodka', name: t3('Araq etiketləri — III', 'Vodka labels — III', 'Этикетки для водки — III') },
-  { id: 1814, image: P + 'etiketka-alkogol-3.jpg', tag: 'Wine', name: t3('Köpüklü şərab etiketləri', 'Sparkling wine labels', 'Этикетки для игристых вин') },
 ]
 
 /* ---------------------------------------------------------------- Möhür mumu */
