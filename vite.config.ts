@@ -5,6 +5,7 @@ import photoStudio from './tools/photo-studio.plugin.mjs'
 export default defineConfig({
   // photoStudio — müvəqqəti dev aləti (məhsul fotolarının hazırlanması), build-ə təsiri yoxdur
   plugins: [react(), photoStudio()],
+  server: { proxy: { '/api/Inquiries': { target: 'http://caspianglobaltrading.runasp.net', changeOrigin: true } } },
   build: {
     chunkSizeWarningLimit: 800,
     rollupOptions: {

@@ -1,5 +1,5 @@
-/** Sorğu endpointi (Swagger: POST /api/Inquiries) */
-const INQUIRIES_URL = 'http://caspianglobaltrading.runasp.net/api/Inquiries'
+/** Sorğu endpointi (Swagger: POST /api/Inquiries). Mixed content olmasın deyə eyni domen üzərindən (vercel.json rewrite / vite proxy) HTTPS ilə gedir */
+const INQUIRIES_URL = '/api/Inquiries'
 
 export type ContactPayload = {
   name: string
