@@ -10,7 +10,7 @@ import { useLang } from './context/LanguageContext'
 /**
  * SPA marşrutları:
  *  /                              Ana səhifə
- *  /mehsullar[/:kateqoriya]       Kataloq (butulkalar, qapaqlar, etiketler, mohur-mumu)
+ *  /mehsullar[/:kateqoriya]       Kataloq (butulkalar, qapaqlar, etiketler, vosk)
  *  /mehsullar/butulkalar/:slug    Butulka səhifəsi (3D + texniki göstəricilər)
  *  /idxal-ixrac[?kat=]             İdxal-ixrac məhsulları (içkilər, dəniz məhsulları, bitki yağları)
  *  /studio                        3D Studio

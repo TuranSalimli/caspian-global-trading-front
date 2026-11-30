@@ -20,9 +20,9 @@ const allClosures = [...closures, ...catalogClosures]
 
 /** URL ↔ kateqoriya */
 // eslint-disable-next-line react-refresh/only-export-components
-export const TAB_SLUG: Record<Tab, string> = { bottles: 'butulkalar', closures: 'qapaqlar', labels: 'etiketler', wax: 'mohur-mumu' }
+export const TAB_SLUG: Record<Tab, string> = { bottles: 'butulkalar', closures: 'qapaqlar', labels: 'etiketler', wax: 'vosk' }
 // eslint-disable-next-line react-refresh/only-export-components
-export const slugToTab = (s?: string): Tab => (Object.keys(TAB_SLUG) as Tab[]).find((k) => TAB_SLUG[k] === s) ?? 'bottles'
+export const slugToTab = (s?: string): Tab => (s === 'mohur-mumu' ? 'wax' : (Object.keys(TAB_SLUG) as Tab[]).find((k) => TAB_SLUG[k] === s) ?? 'bottles') // köhnə link də işləyir
 
 /**
  * Kataloq. Kateqoriya URL-dədir (/mehsullar/qapaqlar), filtrlər query-dədir (?seriya=premium&hecm=700)
