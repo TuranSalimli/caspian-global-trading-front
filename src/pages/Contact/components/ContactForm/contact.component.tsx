@@ -41,9 +41,9 @@ export default function ContactComponent() {
     }
   }
 
-  const info = [
+  const info: { icon: JSX.Element; k: string; v: string; href?: string; more?: { v: string; href: string }[] }[] = [
     { icon: <Mail />, k: c.labels.email, v: c.email, href: `mailto:${c.email}` },
-    { icon: <Phone />, k: c.labels.phone, v: c.phone, href: c.phoneHref },
+    { icon: <Phone />, k: c.labels.phone, v: c.phone, href: c.phoneHref, more: [{ v: '+994 10 212 01 06', href: 'tel:+994102120106' }] },
     { icon: <Pin />, k: c.labels.office, v: c.address },
   ]
 
@@ -57,7 +57,12 @@ export default function ContactComponent() {
                 <span className="ct-ico">{i.icon}</span>
                 <div>
                   <small>{i.k}</small>
-                  {i.href ? <a href={i.href}>{i.v}</a> : <p>{i.v}</p>}
+                  {i.more ? (
+                    <span className="ct-multi">
+                      <a href={i.href}>{i.v}</a>
+                      {i.more.map((m) => <a key={m.href} href={m.href}>{m.v}</a>)}
+                    </span>
+                  ) : i.href ? <a href={i.href}>{i.v}</a> : <p>{i.v}</p>}
                 </div>
               </li>
             ))}

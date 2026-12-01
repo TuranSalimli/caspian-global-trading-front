@@ -47,17 +47,30 @@ type Props = {
   center?: boolean
   /** öz kölgəsi (fırlatma rejimində kölgə ayrıca, sabit çəkilir) */
   shadow?: boolean
+  /** etiket ölçüsü: 'long' — böyük (gövdənin demək olar hamısı), 'short' — əvvəlki kiçik etiket */
+  labelSize?: LabelSize
+  /** istifadəçinin özü çəkdiyi etiket (3D Studio → «Öz dizaynım»); verilsə hazır etiketin yerinə çəkilir */
+  labelCanvas?: HTMLCanvasElement | null
+  /** labelCanvas dəyişəndə artırılır — tekstura yenilənir */
+  labelRev?: number
+  /** etiketin en/hündürlük nisbəti (redaktor kətanı üçün) */
+  onLabelAspect?: (aspect: number) => void
 }
+
+export type LabelSize = 'long' | 'short'
 
 const WALL = 0.04
 
 /* ---------------------------------------------------- köməkçi həndəsələr */
 
 /** profil[9] — dib künclərindən sonrakı ilk gövdə nöqtəsi */
-const BODY = 9
+const BODY0 = 9
+/** gövdənin ilk sətri: dərin dib batığı (punt) profilə əlavə nöqtələr qoşur */
+const bodyIdx = (profile: ProfilePoint[]) => BODY0 + (profile[0].y > 0.05 ? 10 : 0)
 
 function bodyRange(profile: ProfilePoint[]) {
   // gövdə: radiusun kəskin azaldığı (çiyin) yerə qədər
+  const BODY = bodyIdx(profile)
   let end = profile[BODY].y
   for (let i = BODY + 1; i < profile.length; i++) {
     const a = profile[i - 1]
@@ -69,20 +82,33 @@ function bodyRange(profile: ProfilePoint[]) {
 }
 
 /** Etiket ölçüləri: gövdənin ortasında, eni/hündürlüyü nisbəti tekstura üçün qaytarılır */
-function labelLayout(profile: ProfilePoint[]) {
+function labelLayout(profile: ProfilePoint[], size: LabelSize = 'long') {
   const { start, end } = bodyRange(profile)
-  const p = profile[BODY]
-  const flat = p.z < 0.9 || p.n > 2.5
-  const len = flat ? 1.5 : 2.0
+  const p = profile[bodyIdx(profile)]
+  if (size === 'short') {
+    // əvvəlki (qısa) etiket
+    const flat = p.z < 0.9 || p.n > 2.5
+    const len = flat ? 1.5 : 2.0
+    const arc = p.r * len * (flat ? 1.12 : 1)
+    const bodyH = end - start
+    const h = Math.min(bodyH * 0.66, arc * 1.15)
+    const mid = start + bodyH * 0.47
+    return { y1: mid - h / 2, y2: mid + h / 2, len, aspect: arc / h }
+  }
+  // kvadrat/yastı kəsik (superellips və ya zavod modelindəki bucaq əmsalları) — etiket yalnız ön üzdədir
+  const rsFlat = p.rs ? Math.max(...p.rs) / Math.max(1e-4, Math.min(...p.rs)) > 1.08 : false
+  const flat = p.z < 0.9 || p.n > 2.5 || rsFlat
+  // böyük etiket (klassik araq butulkası kimi): gövdənin demək olar bütün hündürlüyü, önü tam əhatə edir
+  const len = flat ? 1.55 : Math.PI * 1.15
   const arc = p.r * len * (flat ? 1.12 : 1)
   const bodyH = end - start
-  const h = Math.min(bodyH * 0.66, arc * 1.15)
-  const mid = start + bodyH * 0.47
+  const h = bodyH * 0.84
+  const mid = start + bodyH * 0.5
   return { y1: mid - h / 2, y2: mid + h / 2, len, aspect: arc / h }
 }
 
-function labelGeometry(profile: ProfilePoint[]) {
-  const { y1, y2, len } = labelLayout(profile)
+function labelGeometry(profile: ProfilePoint[], size: LabelSize = 'long') {
+  const { y1, y2, len } = labelLayout(profile, size)
   const rows: ProfilePoint[] = []
   for (let i = 0; i <= 24; i++) {
     const y = y1 + ((y2 - y1) * i) / 24
@@ -273,6 +299,7 @@ const BUBBLES = 34
 export default function BottleModel({
   spec, glass = 'flint', closure = 'camus', liquid = 'vodka', label = 'ivory', brand = 'CASPIAN',
   sub = 'premium vodka · 40%', wax = null, pearlWax = false, quality: qualityProp, motion, center = true, shadow = true,
+  labelSize = 'long', labelCanvas = null, labelRev = 0, onLabelAspect,
 }: Props) {
   const stageQuality = useStageQuality()
   const quality = qualityProp === 'low' ? 'low' : stageQuality
@@ -292,9 +319,19 @@ export default function BottleModel({
   const neckR = useMemo(() => radiusAt(profile, top - 0.1).r, [profile, top])
   const lipH = 0.12
   const bottleGeo = useMemo(() => latheSuper(profile, 128), [profile])
+  // dərin dib batığı: fotodakı kimi şüşənin qalın hissəsi tünd görünür — batığın içinə tünd, yarışəffaf təbəqə
+  const puntGeo = useMemo(() => {
+    if (profile[0].y <= 0.05) return null
+    const rows = profile.slice(0, 12).map((p) => ({ ...p, r: p.r * 0.985 }))
+    return latheSuper(rows, 96)
+  }, [profile])
+  useEffect(() => () => puntGeo?.dispose(), [puntGeo])
   const liquidGeo = useMemo(() => latheSuper(liquidProfile(profile, 0.94, WALL), 96), [profile])
-  const labelGeo = useMemo(() => labelGeometry(profile), [profile])
-  const discGeo = useMemo(() => superDisc(profile[BODY].n, profile[BODY].z), [profile])
+  const labelGeo = useMemo(() => labelGeometry(profile, labelSize), [profile, labelSize])
+  const labelAspect = useMemo(() => labelLayout(profile, labelSize).aspect, [profile, labelSize])
+  useEffect(() => { onLabelAspect?.(labelAspect) }, [labelAspect, onLabelAspect])
+  const BODY = bodyIdx(profile)
+  const discGeo = useMemo(() => superDisc(profile[BODY].n, profile[BODY].z), [profile, BODY])
   const capKind: Closure = closure
   const isStopper = capKind === 'tstopper' || capKind === 'camus' || capKind === 'camusWood'
   // T-tıxacın gövdəsindəki iki yan yarıq
@@ -320,12 +357,16 @@ export default function BottleModel({
 
   const labelTex = useMemo(() => {
     if (label === 'none') return null
-    const t = makeLabelTexture(label, brand, sub, labelLayout(profile).aspect)
+    const t = labelCanvas ? new THREE.CanvasTexture(labelCanvas) : makeLabelTexture(label, brand, sub, labelAspect)
+    if (labelCanvas) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8 }
     t.wrapS = THREE.RepeatWrapping
     t.repeat.x = -1
     t.offset.x = 1
     return t
-  }, [label, brand, sub, profile])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [label, brand, sub, labelAspect, labelCanvas, labelCanvas?.width])
+  // öz dizaynı: hər fırça hərəkətindən sonra tekstura yenilənir
+  useEffect(() => { if (labelCanvas && labelTex) labelTex.needsUpdate = true }, [labelRev, labelCanvas, labelTex])
   useEffect(() => () => labelTex?.dispose(), [labelTex])
   useEffect(() => () => { bottleGeo.dispose(); liquidGeo.dispose(); labelGeo.dispose(); discGeo.dispose() }, [bottleGeo, liquidGeo, labelGeo, discGeo])
 
@@ -548,6 +589,12 @@ export default function BottleModel({
           envMapIntensity={1.3}
         />
       </mesh>
+
+      {puntGeo && (
+        <mesh geometry={puntGeo} renderOrder={5}>
+          <meshStandardMaterial color={new THREE.Color(gl.attenuation).multiplyScalar(0.06)} roughness={0.35} metalness={0} transparent opacity={0.85} side={THREE.FrontSide} depthTest={false} depthWrite={false} />
+        </mesh>
+      )}
 
       {/* maye */}
       {lq.opacity > 0 && (

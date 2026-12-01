@@ -31,6 +31,8 @@ export const DEFAULT_CONFIG: StudioConfig = {
   closure: 'camus',
   liquid: 'vodka',
   label: 'ivory',
+  labelSize: 'long',
+  customLabel: false,
   brand: 'CASPIAN',
   wax: '#8e1020',
   waxName: 'Nar qırmızısı · V046',

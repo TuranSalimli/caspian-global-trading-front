@@ -29,6 +29,7 @@ export function FooterComponent() {
               <h4>{t.footer.contact}</h4>
               <a href={`mailto:${c.email}`}>{c.email}</a>
               <a href={c.phoneHref}>{c.phone}</a>
+              <a href="tel:+994102120106">+994 10 212 01 06</a>
               <p>{c.address}</p>
             </div>
           </div>

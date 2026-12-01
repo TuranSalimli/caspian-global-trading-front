@@ -26,7 +26,12 @@ export type BottleSpec = {
   profile?: number[]
   /** kəsik: n — superellips eksponenti, z — dərinlik miqyası */
   section?: { n: number; z: number }
+  /** dib batığının (punt) dərinliyi, mm — yalnız fotoda dərin batığı olan şərab butulkaları üçün */
+  punt?: number
 }
+
+/** Dərin dib batığı (mm), fotodan ölçülüb. Bordo Europa: batıq ≈ 39 mm, dibdə Ø ≈ 0,74 × gövdə Ø, üstü yumru */
+const PUNT: Record<number, number> = { 30120: 39 }
 
 const MM = 0.01
 const smooth = (t: number) => t * t * (3 - 2 * t)
@@ -122,7 +127,7 @@ export function dimsFromPhoto(profile: number[], section: { n: number; z: number
   return { height, diameter: known.diameter ?? 2 * maxRn * height }
 }
 
-function buildFromPhoto({ height, diameter, profile, section }: BottleSpec, steps: number): ProfilePoint[] {
+function buildFromPhoto({ height, diameter, profile, section, punt }: BottleSpec, steps: number): ProfilePoint[] {
   const p = cleanProfile(profile!)
   const H = height * MM
   const R = (diameter / 2) * MM
@@ -135,12 +140,22 @@ function buildFromPhoto({ height, diameter, profile, section }: BottleSpec, step
   }
   const pts: ProfilePoint[] = []
   const r0 = p[0] * k
-  // dib: yüngül içəri batıq
-  pts.push({ r: 0, y: 0.03, ...rowNZ(r0) })
-  pts.push({ r: r0 * 0.6, y: 0.006, ...rowNZ(r0) })
+  if (punt) {
+    // dərin batıq: yumru təpə, maili yanlar, dibdə gövdənin ~74%-i enində (fotodakı kimi)
+    const D = punt * MM
+    const P: [number, number][] = [[0, 1], [0.12, 0.995], [0.22, 0.975], [0.3, 0.935], [0.36, 0.87], [0.42, 0.76], [0.5, 0.6], [0.58, 0.43], [0.65, 0.26], [0.7, 0.12], [0.73, 0.04]]
+    // en gövdənin ən geniş yerinə (R) nisbətən ölçülür — dib sətri yumru künc səbəbindən dardır
+    for (const [rf, yf] of P) pts.push({ r: R * rf, y: Math.max(0.012, D * yf), ...rowNZ(r0) })
+    pts.push({ r: R * 0.76, y: 0.004, ...rowNZ(r0) })
+  } else {
+    // dib: yüngül içəri batıq
+    pts.push({ r: 0, y: 0.03, ...rowNZ(r0) })
+    pts.push({ r: r0 * 0.6, y: 0.006, ...rowNZ(r0) })
+  }
   for (let s = 0; s <= steps; s++) {
     const t = s / steps
     const r = Math.max(0.004, sample(p, t) * k)
+    if (punt && t * H < 0.02 && r < R * 0.78) continue // batığın kənarından dabana keçid (içə qatlanma olmasın)
     pts.push({ r, y: t * H, ...rowNZ(r) })
   }
   const rTop = pts[pts.length - 1].r
@@ -157,7 +172,7 @@ export function specFor(bottle: Bottle, variant: BottleVariant): BottleSpec & { 
   const estimated = !(variant.height && variant.diameter)
   if (profile) {
     const d = dimsFromPhoto(profile, section, variant.capacity, variant)
-    return { id: bottle.id, shape: bottle.shape, ...d, profile, section, estimated }
+    return { id: bottle.id, shape: bottle.shape, ...d, profile, section, punt: PUNT[bottle.id], estimated }
   }
   const d = estimated ? fallbackDims(bottle.shape, variant.capacity) : { height: variant.height!, diameter: variant.diameter! }
   return { id: bottle.id, shape: bottle.shape, ...d, estimated }
@@ -271,10 +286,11 @@ export function buildProfile(spec: BottleSpec, steps = 90, grid?: ShapeGrid | nu
 /** İçki (maye) üçün profil: içəridə, verilmiş səviyyəyə qədər */
 export function liquidProfile(profile: ProfilePoint[], level: number, wall = 0.045): ProfilePoint[] {
   const top = profile.reduce((m, p) => Math.max(m, p.y), 0)
-  const cut = 0.05 + (top - 0.2) * level
-  const out: ProfilePoint[] = [{ r: 0, y: 0.05, n: profile[3].n, z: profile[3].z }]
+  const y0 = Math.max(0.05, profile[0].y + 0.03) // dərin batıq varsa, maye onun üstündən başlayır
+  const cut = y0 + (top - 0.15 - y0) * level
+  const out: ProfilePoint[] = [{ r: 0, y: y0, n: profile[3].n, z: profile[3].z }]
   for (const p of profile.slice(2)) {
-    if (p.y < 0.05) continue
+    if (p.y < y0) continue
     if (p.y > cut) break
     out.push({ ...p, r: Math.max(0.001, p.r - wall) })
   }
@@ -318,7 +334,7 @@ export function silhouettePath(spec: BottleSpec, w = 100, h = 200) {
   const s = Math.min((h * 0.96) / top, (w * 0.46) / maxR)
   const cx = w / 2
   const base = h - (h - top * s) / 2
-  const outline = p.slice(1, -2)
+  const outline = p.slice(p[0].y > 0.05 ? 12 : 1, -2) // dib batığı siluetə daxil deyil
   const right = outline.map((q) => `${(cx + q.r * s).toFixed(1)} ${(base - q.y * s).toFixed(1)}`)
   const left = [...outline].reverse().map((q) => `${(cx - q.r * s).toFixed(1)} ${(base - q.y * s).toFixed(1)}`)
   return `M${cx} ${base}L${right.join('L')}L${left.join('L')}Z`
