@@ -8,6 +8,7 @@ import { silhouettePath, specFor } from '../../../../lib/bottle-profile'
 import TransitionLink from '../../../../components/TransitionLink/transition-link.component'
 import { Arrow } from '../../../../components/Icons/icons.component'
 import { getLang } from '../../../../i18n/current'
+import { LABEL } from '../../../../components/Bottle3D/presets'
 import './categories.css'
 
 /** 4 kateqoriya plitəsi — hər biri öz səhifəsinə aparır. Giriş: plitələr loqo qanadı bucağı ilə açılır */
@@ -42,7 +43,7 @@ export default function CategoriesComponent() {
         </div>
         <div className="cg-grid">
           {c.items.map((it, i) => (
-            <TransitionLink key={it.slug} to={`/mehsullar/${it.slug}`} className={`cg-tile t${i}`}>
+            <TransitionLink key={it.slug} to={i === 2 && !meta[i].img ? '/studio?etiket=dizayn' : `/mehsullar/${it.slug}`} className={`cg-tile t${i}`}>
               <span className="cg-num">0{i + 1}</span>
               <div className="cg-img" aria-hidden="true">
                 {i === 0 && (
@@ -56,7 +57,18 @@ export default function CategoriesComponent() {
                 {meta[i].swatches ? (
                   <div className="cg-swatches">{meta[i].swatches!.map((w) => <i key={w.id} style={{ background: w.hex }} />)}</div>
                 ) : !meta[i].img ? (
-                  <span className="cg-soon">{({ az: 'Tezliklə', en: 'Coming soon', ru: 'Скоро' } as Record<string, string>)[getLang()] ?? 'Tezliklə'}</span>
+                  // hazır etiket şəkilləri olmayanda: 3 etiket nümunəsi + 3D Studio-da «Öz dizaynım»a keçid
+                  <div className="cg-labels">
+                    {(['navy', 'ivory', 'noir'] as const).map((k) => (
+                      <span key={k} className={`cg-lb ${k}`} style={{ background: LABEL[k].bg, color: LABEL[k].ink, borderColor: LABEL[k].accent }}>
+                        <i style={{ borderColor: LABEL[k].accent }} />
+                        <b>CASPIAN</b>
+                        <em style={{ background: LABEL[k].accent }} />
+                        <small>{k === 'navy' ? 'vodka' : k === 'ivory' ? 'wine' : 'cognac'}</small>
+                      </span>
+                    ))}
+                    <span className="cg-lb-tag">{({ az: 'Öz dizaynınızı yaradın', en: 'Design your own', ru: 'Создайте свой дизайн' } as Record<string, string>)[getLang()] ?? 'Öz dizaynınızı yaradın'}</span>
+                  </div>
                 ) : (
                   <img src={meta[i].img} alt="" width={360} height={360} loading="lazy" decoding="async" referrerPolicy="no-referrer"
                     onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />

@@ -13,9 +13,9 @@ import './home-hero.css'
 
 
 const HeroScene = lazy(() => import('./hero-scene.component'))
-/** Hero butulkası — HILL 0,7 L, fotodan çıxarılmış real kontur və real ölçülərlə */
-const HILL_BOTTLE = bottles.find((b) => b.id === 1696)!
-const HILL = specFor(HILL_BOTTLE, HILL_BOTTLE.variants.find((v) => v.capacity === 700)!)
+/** Hero butulkası — CUB 0,7 L */
+const CUB_BOTTLE = bottles.find((b) => b.id === 1710)!
+const CUB = specFor(CUB_BOTTLE, CUB_BOTTLE.variants.find((v) => v.capacity === 700)!)
 
 export default function HomeHeroComponent() {
   const t = useTranslation()
@@ -26,13 +26,13 @@ export default function HomeHeroComponent() {
   /** mobil ekranda butulka kiçik və yuxarıda — başlıq altda qalsın */
   const restY = mobile ? 0.42 : 0
   /** scroll-un başlanğıc vəziyyəti — yuxarı qayıdanda dəqiq bura qayıdır */
-  const REST = { fill: 0, pour: 0, cap: 1, label: 0, wax: 0, measure: 0, spin: 0, rot: 0.15, x: mobile ? 0 : 0.9, y: restY, scale: mobile ? 0.74 : 1 }
+  const REST = { fill: 0, pour: 0, out: 0, cap: 1, label: 0, wax: 0, measure: 0, spin: 0, rot: 0.15, x: mobile ? 0 : 0.9, y: restY, scale: mobile ? 0.74 : 1 }
   const motion = useRef<HeroMotion>({ ...REST, tilt: 0.1, enterY: -3.4, enterRot: -0.65 })
   const [webgl] = useState(() => hasWebGL())
   // three.js chunk-ı intro loqosu yığılandan sonra yüklənir (intro donmasın)
   const [heavy, setHeavy] = useState(isHeavyOpen)
   useEffect(() => { if (!heavy) heavyGate.then(() => setHeavy(true)) }, [heavy])
-  const fallback = useMemo(() => silhouettePath(HILL, 100, 260), [])
+  const fallback = useMemo(() => silhouettePath(CUB, 100, 260), [])
 
   useGSAP(() => {
     const m = motion.current
@@ -64,11 +64,11 @@ export default function HomeHeroComponent() {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: ref.current, start: 'top top', end: '+=330%', scrub: 1, pin: true, anticipatePin: 1,
+          trigger: ref.current, start: 'top top', end: '+=500%', scrub: 1, pin: true, anticipatePin: 1,
           // React state yox — yalnız mərhələ dəyişəndə DOM class-ı (scroll zamanı re-render olmur)
           onUpdate: (s) => {
             const time = s.progress * tl.duration()
-            const step = time >= 3.3 ? 3 : time >= 2.45 ? 2 : time >= 1.4 ? 1 : 0
+            const step = time >= 3.95 ? 4 : time >= 3.3 ? 3 : time >= 2.45 ? 2 : time >= 1.4 ? 1 : 0
             if (step === current) return
             current = step
             steps.forEach((li, i) => { li.classList.toggle('on', i === step); li.classList.toggle('done', i < step) })
@@ -80,6 +80,8 @@ export default function HomeHeroComponent() {
       const SX = isDesk ? 0.3 : 0
       const SY = isDesk ? -0.2 : 0.18
       const SS = isDesk ? 0.8 : 0.72
+      // tökmə bucağı (~110°): ağız aşağı-sola baxır
+      const TILT = 1.92
       tl.to('.hero-copy', { yPercent: -10, autoAlpha: 0, filter: 'blur(6px)', duration: 0.36, ease: 'power2.in' }, 0)
         .to('.hero-ring', { scale: 1.25, autoAlpha: 0.35, duration: 1 }, 0)
         .fromTo(m, { x: REST.x, y: REST.y, scale: REST.scale, rot: REST.rot }, { x: SX, y: SY, scale: SS, rot: PI, duration: 0.9, ease: 'power2.inOut', immediateRender: false }, 0)
@@ -100,16 +102,22 @@ export default function HomeHeroComponent() {
         .fromTo(m, { spin: 0 }, { spin: 1, duration: 0.3, immediateRender: false }, 3.2)
         .fromTo(m, { rot: PI * 2 }, { rot: PI * 4, duration: 0.85, ease: 'power3.inOut', immediateRender: false }, 3.25)
         .fromTo(m, { label: 0 }, { label: 1, duration: 0.6, ease: 'power2.inOut', immediateRender: false }, 3.3)
-        .fromTo(m, { wax: 0 }, { wax: 1, duration: 0.6, immediateRender: false }, 3.45)
-        .fromTo(m, { x: SX, scale: SS }, { x: isDesk ? 0.75 : 0, scale: isDesk ? 0.86 : SS, duration: 0.6, immediateRender: false }, 3.6)
-        .to('.hero-steps', { autoAlpha: 0, x: -30, duration: 0.4 }, 3.65)
-        .to('.hero-final', { autoAlpha: 1, y: 0, duration: 0.5 }, 3.8)
+        // 05 açılış — tıxac çıxır, butulka əyilir, şərab ağızdan tökülür, butulka yenidən düzəlir
+        .fromTo(m, { cap: 0 }, { cap: 1, duration: 0.5, ease: 'power2.in', immediateRender: false }, 4.0)
+        .fromTo(m, { tilt: 0 }, { tilt: TILT, duration: 0.5, ease: 'power2.inOut', immediateRender: false }, 4.45)
+        .fromTo(m, { out: 0 }, { out: 1, duration: 0.15, immediateRender: false }, 4.85)
+        .fromTo(m, { fill: 0.82 }, { fill: 0, duration: 0.9, ease: 'power1.in', immediateRender: false }, 4.85)
+        .fromTo(m, { out: 1 }, { out: 0, duration: 0.15, immediateRender: false }, 5.65)
+        .fromTo(m, { tilt: TILT }, { tilt: 0, duration: 0.45, ease: 'power2.inOut', immediateRender: false }, 5.8)
+        .fromTo(m, { x: SX, scale: SS }, { x: isDesk ? 0.75 : 0, scale: isDesk ? 0.86 : SS, duration: 0.6, immediateRender: false }, 6.2)
+        .to('.hero-steps', { autoAlpha: 0, x: -30, duration: 0.4 }, 6.25)
+        .to('.hero-final', { autoAlpha: 1, y: 0, duration: 0.5 }, 6.4)
         .to({}, { duration: 0.4 })
       return () => { /* matchMedia revert */ }
     })
 
     // reduced motion: bitmiş butulka
-    mm.add('(prefers-reduced-motion: reduce)', () => { Object.assign(m, { fill: 0.82, pour: 0, cap: 0, label: 1, wax: 1, spin: 1, enterY: 0, enterRot: 0, tilt: 0 }) })
+    mm.add('(prefers-reduced-motion: reduce)', () => { Object.assign(m, { fill: 0.82, pour: 0, cap: 0, label: 1, wax: 0, spin: 1, enterY: 0, enterRot: 0, tilt: 0 }) })
     ScrollTrigger.refresh()
     return () => { cancelled = true; split.revert() }
   }, { scope: ref })

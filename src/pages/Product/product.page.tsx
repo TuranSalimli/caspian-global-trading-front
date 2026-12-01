@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { gsap, useGSAP, MOTION_OK } from '../../lib/gsap'
 import { pageEnter } from '../../lib/intro'
 import { hasWebGL } from '../../lib/webgl'
@@ -7,6 +7,8 @@ import { usePage } from '../../hooks/usePage'
 import { useReveal } from '../../hooks/useReveal'
 import useTranslation from '../../hooks/useTranslation'
 import { useApp } from '../../context/AppContext'
+import { useTransition } from '../../context/TransitionContext'
+import { getLang } from '../../i18n/current'
 import { bottleName, formatVolume, type Bottle } from '../../data/products'
 import { silhouettePath, specFor } from '../../lib/bottle-profile'
 import { loadGrid } from '../../lib/bottle-grid'
@@ -38,6 +40,8 @@ function ProductView({ bottle }: { bottle: Bottle }) {
   const [params] = useSearchParams()
   const { bottles, openInStudio, requestQuote } = useApp()
   const [webgl] = useState(() => hasWebGL())
+  const navigate = useNavigate()
+  const { go } = useTransition()
   const can3d = webgl && bottle.has3d
   const [view, setView] = useState<'3d' | 'photo' | 'drawing'>(() => (can3d && params.get('view') !== 'photo' ? '3d' : 'photo'))
   const name = bottleName(bottle)
@@ -115,6 +119,13 @@ function ProductView({ bottle }: { bottle: Bottle }) {
           </div>
 
           <div className="pd-in">
+            <button type="button" className="pd-back" onClick={() => {
+              // saytda əvvəlki səhifə varsa ora (filtrlər/scroll qalır), yoxdursa kataloqa
+              if ((window.history.state?.idx ?? 0) > 0) navigate(-1)
+              else go(wide ? `/mehsullar/butulkalar?kat=${bottle.cat}` : '/mehsullar/butulkalar')
+            }}>
+              <Arrow size={16} />{({ az: 'Geri', en: 'Back', ru: 'Назад' } as Record<string, string>)[getLang()] ?? 'Geri'}
+            </button>
             <nav className="pd-crumbs" aria-label="Breadcrumb">
               <TransitionLink to="/mehsullar">{t.pages.products.title}</TransitionLink>
               <TransitionLink to={wide ? `/mehsullar/butulkalar?kat=${bottle.cat}` : '/mehsullar/butulkalar'}>{wide ? t.cats[bottle.cat] : c.tabs.bottles}</TransitionLink>

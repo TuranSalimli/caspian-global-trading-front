@@ -17,7 +17,7 @@ export function FooterComponent() {
           <div className="ft-cols">
             <div>
               <h4>{t.footer.products}</h4>
-              {([['butulkalar', t.catalog.tabs.bottles], ['qapaqlar', t.catalog.tabs.closures], ['etiketler', t.catalog.tabs.labels], ['mohur-mumu', t.catalog.tabs.wax]] as const).map(([slug, l]) => (
+              {([['butulkalar', t.catalog.tabs.bottles], ['qapaqlar', t.catalog.tabs.closures], ['etiketler', t.catalog.tabs.labels], ['vosk', t.catalog.tabs.wax]] as const).map(([slug, l]) => (
                 <TransitionLink key={slug} to={`/mehsullar/${slug}`}>{l}</TransitionLink>
               ))}
             </div>
@@ -29,6 +29,7 @@ export function FooterComponent() {
               <h4>{t.footer.contact}</h4>
               <a href={`mailto:${c.email}`}>{c.email}</a>
               <a href={c.phoneHref}>{c.phone}</a>
+              <a href="tel:+994102120106">+994 10 212 01 06</a>
               <p>{c.address}</p>
             </div>
           </div>

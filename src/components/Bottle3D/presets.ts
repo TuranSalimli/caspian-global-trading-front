@@ -46,6 +46,10 @@ export type StudioConfig = {
   closure: ClosureKey
   liquid: LiquidKey
   label: LabelKey
+  /** etiket ölçüsü: uzun (böyük) və ya qısa (əvvəlki) */
+  labelSize?: 'long' | 'short'
+  /** «Öz dizaynım» — istifadəçinin çəkdiyi etiket */
+  customLabel?: boolean
   brand: string
   wax: string | null
   waxName?: string

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState, useMemo, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, useMemo, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -15,6 +15,7 @@ import { CLOSURE, GLASS, LABEL, LIQUID, type ClosureKey, type GlassKey, type Lab
 import { silhouettePath, specFor } from '../../../../lib/bottle-profile'
 import { formatVolume, waxColors, type Series } from '../../../../data/products'
 import { Arrow, Drag, Reset } from '../../../../components/Icons/icons.component'
+import LabelPainter from './label-painter.component'
 import './studio.css'
 
 const FLOOR = -1.78
@@ -73,6 +74,13 @@ export default function StudioComponent() {
   const waxLabel = waxItem ? `${tx(waxItem.name, lang)} · ${waxItem.code}` : config.waxName ?? config.wax ?? s.noWax
   const [allWax, setAllWax] = useState(false)
   useEffect(() => setSeries(bottle.series), [bottle.series])
+  // «Öz dizaynım»: rəsm kətanı birbaşa 3D etiketə tekstura olur
+  const [labelAspect, setLabelAspect] = useState(1)
+  const [paintCanvas, setPaintCanvas] = useState<HTMLCanvasElement | null>(null)
+  const [paintRev, setPaintRev] = useState(0)
+  const bumpPaint = useCallback(() => setPaintRev((n) => n + 1), [])
+  const onPaintCanvas = useCallback((c: HTMLCanvasElement) => { setPaintCanvas(c); setPaintRev((n) => n + 1) }, [])
+  const custom = !!config.customLabel && config.label !== 'none'
 
   // ?model=hill — kataloqdan/məhsul səhifəsindən gələn link
   const [params] = useSearchParams()
@@ -80,6 +88,10 @@ export default function StudioComponent() {
     const m = bottles.find((b) => b.slug === params.get('model'))
     if (m && m.has3d && m.id !== config.bottleId) setConfig({ bottleId: m.id, capacity: (m.variants.find((v) => v.capacity === config.capacity) ?? m.variants[0]).capacity, ...(m.glass ? { glass: m.glass, closure: 'none' as const } : {}) })
   }, [params, bottles]) // eslint-disable-line react-hooks/exhaustive-deps
+  // ?etiket=dizayn — ana səhifədəki «Etiketlər» plitəsindən: «Öz dizaynım» açıq gəlir
+  useEffect(() => {
+    if (params.get('etiket') === 'dizayn') setConfig({ customLabel: true, label: config.label === 'none' ? 'ivory' : config.label })
+  }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const variant = bottle.variants.find((v) => v.capacity === config.capacity) ?? bottle.variants[0]
   // fotodan çıxarılmış real kontur + real ölçülər
@@ -106,7 +118,7 @@ export default function StudioComponent() {
       `• ${s.summary.model}: ${bottle.name} (${t.series[bottle.series].title}) — ${formatVolume(variant.capacity)}`,
       `• ${s.summary.glass}: ${P.glass[config.glass]}`,
       `• ${s.summary.closure}: ${P.closure[config.closure]}`,
-      `• ${s.summary.label}: ${P.label[config.label]}${config.label !== 'none' ? ` · "${config.brand}"` : ''}`,
+      `• ${s.summary.label}: ${custom ? s.paint.summary : `${P.label[config.label]}${config.label !== 'none' ? ` · "${config.brand}"` : ''}`}${config.label !== 'none' ? ` · ${config.labelSize === 'short' ? s.sizeShort : s.sizeLong}` : ''}`,
       `• ${s.summary.wax}: ${config.wax ? waxLabel : s.noWax}`,
     ]
     requestQuote(lines.join('\n'))
@@ -134,7 +146,8 @@ export default function StudioComponent() {
                         <BottleModel spec={spec} center={false} shadow={false}
                           glass={config.glass} closure={config.closure} liquid={config.liquid} label={config.label}
                           brand={config.brand} sub={sub} wax={config.closure === 'none' ? null : config.wax}
-                          pearlWax={!!config.waxName?.includes('.01')} />
+                          pearlWax={!!config.waxName?.includes('.01')}
+                          labelSize={config.labelSize ?? 'long'} labelCanvas={custom ? paintCanvas : null} labelRev={paintRev} onLabelAspect={setLabelAspect} />
                       </Turntable>
                     </group>
                   </HandRotate>
@@ -233,16 +246,33 @@ export default function StudioComponent() {
             <legend>{s.label}</legend>
             <div className="sd-row">
               {(Object.keys(LABEL) as LabelKey[]).map((k) => (
-                <button key={k} type="button" className="chip" aria-pressed={config.label === k} onClick={() => setConfig({ label: k })}>
+                <button key={k} type="button" className="chip" aria-pressed={config.label === k && (k === 'none' || !custom)} onClick={() => setConfig({ label: k, customLabel: false })}>
                   {k !== 'none' && <i className="dot" style={{ background: LABEL[k].bg, boxShadow: `inset 0 0 0 2px ${LABEL[k].accent}` }} />}{P.label[k]}
                 </button>
               ))}
+              <button type="button" className="chip" aria-pressed={custom} onClick={() => setConfig({ customLabel: true, label: config.label === 'none' ? 'ivory' : config.label })}>
+                <i className="dot sd-dot-paint" />{s.custom}
+              </button>
             </div>
-            <label className="sd-input">
-              <span>{s.brand}</span>
-              <input value={config.brand} maxLength={16} placeholder={s.brandPlaceholder} disabled={config.label === 'none'}
-                onChange={(e) => setConfig({ brand: e.target.value })} />
-            </label>
+            <div className="sd-size">
+              <span>{s.labelSize}</span>
+              <div className="sd-row">
+                {(['long', 'short'] as const).map((k) => (
+                  <button key={k} type="button" className="chip" disabled={config.label === 'none'} aria-pressed={(config.labelSize ?? 'long') === k} onClick={() => setConfig({ labelSize: k })}>
+                    {k === 'long' ? s.sizeLong : s.sizeShort}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {custom ? (
+              <LabelPainter aspect={labelAspect} onCanvas={onPaintCanvas} onChange={bumpPaint} />
+            ) : (
+              <label className="sd-input">
+                <span>{s.brand}</span>
+                <input value={config.brand} maxLength={16} placeholder={s.brandPlaceholder} disabled={config.label === 'none'}
+                  onChange={(e) => setConfig({ brand: e.target.value })} />
+              </label>
+            )}
           </fieldset>
 
           <fieldset className="sd-group">

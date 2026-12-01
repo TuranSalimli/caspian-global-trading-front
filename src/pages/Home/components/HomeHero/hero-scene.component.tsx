@@ -13,9 +13,9 @@ import BottleModel, { type BottleMotion } from '../../../../components/Bottle3D/
  */
 export type HeroMotion = BottleMotion & { rot: number; x: number; y: number; scale: number; tilt: number; enterY: number; enterRot: number; measure: number; spin: number }
 
-/** Hero butulkası — HILL 0,7 L, fotodan çıxarılmış real kontur və real ölçülərlə */
-const HILL_BOTTLE = bottles.find((b) => b.id === 1696)!
-const HILL = specFor(HILL_BOTTLE, HILL_BOTTLE.variants.find((v) => v.capacity === 700)!)
+/** Hero butulkası — CUB 0,7 L: forma zavodun 3D modelindəndir (public/models/1710.json) */
+const CUB_BOTTLE = bottles.find((b) => b.id === 1710)!
+const CUB = specFor(CUB_BOTTLE, CUB_BOTTLE.variants.find((v) => v.capacity === 700)!)
 
 /** Scroll dəyərlərini 3D modelə ötürür + yüngül "üzmə" və siçana reaksiya. React state yoxdur — hər şey ref ilə. */
 function HeroRig({ motion, children }: { motion: MutableRefObject<HeroMotion>; children: ReactNode }) {
@@ -92,10 +92,10 @@ export default function HeroScene({ motion }: { motion: MutableRefObject<HeroMot
   return (
     <BottleStage distance={8.4} fov={28} label={t.meta.heroModel} backdrop="hero" sparkles>
       <HeroRig motion={motion}>
-        <BottleModel spec={HILL} motion={motion} glass="extraflint" closure="camus"
-          liquid="cognac" label="noir" brand="CASPIAN" sub="premium cognac · 0,7 L" wax="#5e0f1f" />
+        <BottleModel spec={CUB} motion={motion} glass="extraflint" closure="tstopper"
+          liquid="wine" label="noir" brand="CASPIAN" sub="premium wine · 0,7 L" />
       </HeroRig>
-      <Measure motion={motion} h={HILL.height * 0.01} d={HILL.diameter * 0.01} />
+      <Measure motion={motion} h={CUB.height * 0.01} d={CUB.diameter * 0.01} />
     </BottleStage>
   )
 }

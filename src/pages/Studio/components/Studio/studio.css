@@ -102,3 +102,24 @@
   .sd-two { grid-template-columns: 1fr; }
   .sd-actions .btn { font-size: 14px; padding: 0 18px; }
 }
+
+/* etiket ölçüsü + «Öz dizaynım» redaktoru */
+.sd-size { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.sd-size > span { font-size: 12px; color: var(--mist); }
+.sd-size .chip:disabled { opacity: .4; cursor: not-allowed; }
+.sd-dot-paint { background: conic-gradient(#8e1020, #c9a24b, #1f6b45, #7bc4f1, #14365c, #8e1020) !important; }
+.lp { display: grid; gap: 12px; margin-top: 14px; }
+.lp-tools { display: grid; gap: 10px; }
+.lp-file { position: relative; overflow: hidden; cursor: pointer; }
+.lp-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.lp-text { margin-top: 0; }
+.lp-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.lp-pick { position: relative; overflow: hidden; cursor: pointer; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.lp-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.lp-size { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 12px; color: var(--mist); }
+.lp-size input { width: 110px; accent-color: var(--sky); }
+.lp-board { margin: 0 auto; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-strong); background: #f4efe4; }
+.lp-board canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.lp-actions { align-items: center; }
+.lp-gap { flex: 1; }
+.lp-save { border-color: var(--sky) !important; color: var(--foam); }

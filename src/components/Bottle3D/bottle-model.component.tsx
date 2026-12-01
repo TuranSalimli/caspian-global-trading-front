@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { MeshTransmissionMaterial } from '@react-three/drei'
-import { buildProfile, latheSuper, liquidProfile, profileTop, radiusAt, type BottleSpec, type ProfilePoint } from '../../lib/bottle-geometry'
+import { buildProfile, latheSuper, liquidProfile, profileTop, radiusAt, rsAt, type BottleSpec, type ProfilePoint } from '../../lib/bottle-geometry'
 import { gridOf, loadGrid, type ShapeGrid } from '../../lib/bottle-grid'
 import { makeLabelTexture } from './label-texture'
 import { useStageQuality } from './stage.component'
@@ -20,14 +20,20 @@ export type BottleMotion = {
   wax: number
   /** tökülən maye axını (0..1) — doldurma zamanı yuxarıdan axır */
   pour?: number
+  /** butulka əyiləndə ağızdan tökülən axın (0..1) */
+  out?: number
 }
 
 export const defaultMotion = (): BottleMotion => ({ fill: 0.78, cap: 0, label: 1, wax: 1 })
 
+/** 'tstopper' — tökmə, birkomponentli Camus T-tıxac (bej sintetik): enli baş + boğaza giren gövdə, yan yarıqlarla */
+type Closure = ClosureKey | 'tstopper'
+const TSTOPPER = { color: '#d8c7a2', slot: '#b7a47c', rough: 0.72 }
+
 type Props = {
   spec: BottleSpec
   glass?: GlassKey
-  closure?: ClosureKey
+  closure?: Closure
   liquid?: LiquidKey
   label?: LabelKey
   brand?: string
@@ -41,17 +47,30 @@ type Props = {
   center?: boolean
   /** öz kölgəsi (fırlatma rejimində kölgə ayrıca, sabit çəkilir) */
   shadow?: boolean
+  /** etiket ölçüsü: 'long' — böyük (gövdənin demək olar hamısı), 'short' — əvvəlki kiçik etiket */
+  labelSize?: LabelSize
+  /** istifadəçinin özü çəkdiyi etiket (3D Studio → «Öz dizaynım»); verilsə hazır etiketin yerinə çəkilir */
+  labelCanvas?: HTMLCanvasElement | null
+  /** labelCanvas dəyişəndə artırılır — tekstura yenilənir */
+  labelRev?: number
+  /** etiketin en/hündürlük nisbəti (redaktor kətanı üçün) */
+  onLabelAspect?: (aspect: number) => void
 }
+
+export type LabelSize = 'long' | 'short'
 
 const WALL = 0.04
 
 /* ---------------------------------------------------- köməkçi həndəsələr */
 
 /** profil[9] — dib künclərindən sonrakı ilk gövdə nöqtəsi */
-const BODY = 9
+const BODY0 = 9
+/** gövdənin ilk sətri: dərin dib batığı (punt) profilə əlavə nöqtələr qoşur */
+const bodyIdx = (profile: ProfilePoint[]) => BODY0 + (profile[0].y > 0.05 ? 10 : 0)
 
 function bodyRange(profile: ProfilePoint[]) {
   // gövdə: radiusun kəskin azaldığı (çiyin) yerə qədər
+  const BODY = bodyIdx(profile)
   let end = profile[BODY].y
   for (let i = BODY + 1; i < profile.length; i++) {
     const a = profile[i - 1]
@@ -63,20 +82,33 @@ function bodyRange(profile: ProfilePoint[]) {
 }
 
 /** Etiket ölçüləri: gövdənin ortasında, eni/hündürlüyü nisbəti tekstura üçün qaytarılır */
-function labelLayout(profile: ProfilePoint[]) {
+function labelLayout(profile: ProfilePoint[], size: LabelSize = 'long') {
   const { start, end } = bodyRange(profile)
-  const p = profile[BODY]
-  const flat = p.z < 0.9 || p.n > 2.5
-  const len = flat ? 1.5 : 2.0
+  const p = profile[bodyIdx(profile)]
+  if (size === 'short') {
+    // əvvəlki (qısa) etiket
+    const flat = p.z < 0.9 || p.n > 2.5
+    const len = flat ? 1.5 : 2.0
+    const arc = p.r * len * (flat ? 1.12 : 1)
+    const bodyH = end - start
+    const h = Math.min(bodyH * 0.66, arc * 1.15)
+    const mid = start + bodyH * 0.47
+    return { y1: mid - h / 2, y2: mid + h / 2, len, aspect: arc / h }
+  }
+  // kvadrat/yastı kəsik (superellips və ya zavod modelindəki bucaq əmsalları) — etiket yalnız ön üzdədir
+  const rsFlat = p.rs ? Math.max(...p.rs) / Math.max(1e-4, Math.min(...p.rs)) > 1.08 : false
+  const flat = p.z < 0.9 || p.n > 2.5 || rsFlat
+  // böyük etiket (klassik araq butulkası kimi): gövdənin demək olar bütün hündürlüyü, önü tam əhatə edir
+  const len = flat ? 1.55 : Math.PI * 1.15
   const arc = p.r * len * (flat ? 1.12 : 1)
   const bodyH = end - start
-  const h = Math.min(bodyH * 0.66, arc * 1.15)
-  const mid = start + bodyH * 0.47
+  const h = bodyH * 0.84
+  const mid = start + bodyH * 0.5
   return { y1: mid - h / 2, y2: mid + h / 2, len, aspect: arc / h }
 }
 
-function labelGeometry(profile: ProfilePoint[]) {
-  const { y1, y2, len } = labelLayout(profile)
+function labelGeometry(profile: ProfilePoint[], size: LabelSize = 'long') {
+  const { y1, y2, len } = labelLayout(profile, size)
   const rows: ProfilePoint[] = []
   for (let i = 0; i <= 24; i++) {
     const y = y1 + ((y2 - y1) * i) / 24
@@ -86,12 +118,36 @@ function labelGeometry(profile: ProfilePoint[]) {
   return latheSuper(rows, 64, 1, Math.PI / 2 - len / 2, len)
 }
 
-function closureProfile(kind: ClosureKey, neckR: number, top: number, lipH: number): THREE.Vector2[] {
+/** T-tıxacın ölçüləri (foto nisbətləri: baş Ø ≈ 1,57 × gövdə Ø, baş hündürlüyü ≈ 0,4 × baş Ø, gövdə uzunluğu ≈ 0,8 × baş Ø) */
+function tstopperDims(neckR: number, top: number) {
+  const R = neckR * 1.06
+  const rs = R * 0.635
+  const H = R * 0.82
+  const L = R * 1.62
+  return { R, rs, H, L, b: top - 0.004 }
+}
+
+function closureProfile(kind: Closure, neckR: number, top: number, lipH: number): THREE.Vector2[] {
   const v = (r: number, y: number) => new THREE.Vector2(r, y)
-  if (kind === 'camus' || kind === 'camusWood') {
-    const R = neckR * 1.5
-    const b = top - 0.005
-    return [v(0, b), v(R * 0.96, b), v(R, b + 0.02), v(R, b + 0.17), v(R * 0.97, b + 0.2), v(R * 0.85, b + 0.215), v(0, b + 0.218)]
+  // bütün Camus T-tıxacları (hero, 3D Studio) eyni formadadır: enli baş + boğaza girən gövdə
+  if (kind === 'tstopper' || kind === 'camus' || kind === 'camusWood') {
+    const { R, rs, H, L, b } = tstopperDims(neckR, top)
+    const yb = b - L
+    const pts = [v(0, yb)]
+    // gövdənin günbəzli ucu
+    for (let i = 1; i <= 8; i++) {
+      const a = (i / 8) * (Math.PI / 2)
+      pts.push(v(rs * Math.sin(a), yb + rs * 0.85 * (1 - Math.cos(a))))
+    }
+    pts.push(v(rs, b - 0.002))
+    // baş: düz alt, yumşaq yuvarlanmış kənarlar
+    pts.push(v(R * 0.97, b), v(R, b + 0.01), v(R, b + H - 0.022))
+    for (let i = 1; i <= 6; i++) {
+      const a = (i / 6) * (Math.PI / 2)
+      pts.push(v(R - 0.022 + 0.022 * Math.cos(a), b + H - 0.022 + 0.022 * Math.sin(a)))
+    }
+    pts.push(v(0, b + H))
+    return pts
   }
   if (kind === 'screw') {
     const R = neckR * 1.16
@@ -104,9 +160,11 @@ function closureProfile(kind: ClosureKey, neckR: number, top: number, lipH: numb
   return [v(R * 0.92, b), v(R, b + 0.01), v(R, b + 0.12), v(R * 0.93, b + 0.135), v(R * 0.93, b + 0.16), v(R * 1.01, b + 0.18), v(R * 1.01, top + 0.36), v(R * 0.9, top + 0.4), v(R * 0.5, top + 0.405), v(R * 0.42, top + 0.44), v(0, top + 0.445)]
 }
 
-function closureTop(kind: ClosureKey, neckR: number, top: number, lipH: number) {
+function closureTop(kind: Closure, neckR: number, top: number, lipH: number) {
   const p = closureProfile(kind, neckR, top, lipH)
-  return { topY: p[p.length - 1].y, bottomY: p[0].y, r: Math.max(...p.map((q) => q.x)) }
+  // T-tıxacda görünən hissə başdır (gövdə boğazın içindədir) — vosk başdan aşağı axır
+  const bottomY = kind === 'tstopper' || kind === 'camus' || kind === 'camusWood' ? tstopperDims(neckR, top).b : p[0].y
+  return { topY: p[p.length - 1].y, bottomY, r: Math.max(...p.map((q) => q.x)) }
 }
 
 /** Mum möhür — qapağın üstündən axan damcılar */
@@ -241,6 +299,7 @@ const BUBBLES = 34
 export default function BottleModel({
   spec, glass = 'flint', closure = 'camus', liquid = 'vodka', label = 'ivory', brand = 'CASPIAN',
   sub = 'premium vodka · 40%', wax = null, pearlWax = false, quality: qualityProp, motion, center = true, shadow = true,
+  labelSize = 'long', labelCanvas = null, labelRev = 0, onLabelAspect,
 }: Props) {
   const stageQuality = useStageQuality()
   const quality = qualityProp === 'low' ? 'low' : stageQuality
@@ -260,10 +319,32 @@ export default function BottleModel({
   const neckR = useMemo(() => radiusAt(profile, top - 0.1).r, [profile, top])
   const lipH = 0.12
   const bottleGeo = useMemo(() => latheSuper(profile, 128), [profile])
+  // dərin dib batığı: fotodakı kimi şüşənin qalın hissəsi tünd görünür — batığın içinə tünd, yarışəffaf təbəqə
+  const puntGeo = useMemo(() => {
+    if (profile[0].y <= 0.05) return null
+    const rows = profile.slice(0, 12).map((p) => ({ ...p, r: p.r * 0.985 }))
+    return latheSuper(rows, 96)
+  }, [profile])
+  useEffect(() => () => puntGeo?.dispose(), [puntGeo])
   const liquidGeo = useMemo(() => latheSuper(liquidProfile(profile, 0.94, WALL), 96), [profile])
-  const labelGeo = useMemo(() => labelGeometry(profile), [profile])
-  const discGeo = useMemo(() => superDisc(profile[BODY].n, profile[BODY].z), [profile])
-  const capKind: ClosureKey = closure
+  const labelGeo = useMemo(() => labelGeometry(profile, labelSize), [profile, labelSize])
+  const labelAspect = useMemo(() => labelLayout(profile, labelSize).aspect, [profile, labelSize])
+  useEffect(() => { onLabelAspect?.(labelAspect) }, [labelAspect, onLabelAspect])
+  const BODY = bodyIdx(profile)
+  const discGeo = useMemo(() => superDisc(profile[BODY].n, profile[BODY].z), [profile, BODY])
+  const capKind: Closure = closure
+  const isStopper = capKind === 'tstopper' || capKind === 'camus' || capKind === 'camusWood'
+  // T-tıxacın gövdəsindəki iki yan yarıq
+  const slots = useMemo(() => {
+    if (!isStopper) return null
+    const { rs, L, b } = tstopperDims(neckR, top)
+    const len = L * 0.42
+    return { r: rs, y: b - L * 0.62, len, w: rs * 0.2 }
+  }, [isStopper, neckR, top])
+  // kvadrat/asimmetrik butulka: maye səthi kəsiyin formasını izləsin
+  const hasRs = useMemo(() => profile.some((p) => p.rs), [profile])
+  const discBase = useMemo(() => Float32Array.from(discGeo.attributes.position.array as Float32Array), [discGeo])
+  const lastDiscY = useRef(-1)
   const capGeo = useMemo(
     () => (capKind === 'none' ? null : new THREE.LatheGeometry(closureProfile(capKind, neckR, top, lipH), 96)),
     [capKind, neckR, top],
@@ -276,12 +357,16 @@ export default function BottleModel({
 
   const labelTex = useMemo(() => {
     if (label === 'none') return null
-    const t = makeLabelTexture(label, brand, sub, labelLayout(profile).aspect)
+    const t = labelCanvas ? new THREE.CanvasTexture(labelCanvas) : makeLabelTexture(label, brand, sub, labelAspect)
+    if (labelCanvas) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8 }
     t.wrapS = THREE.RepeatWrapping
     t.repeat.x = -1
     t.offset.x = 1
     return t
-  }, [label, brand, sub, profile])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [label, brand, sub, labelAspect, labelCanvas, labelCanvas?.width])
+  // öz dizaynı: hər fırça hərəkətindən sonra tekstura yenilənir
+  useEffect(() => { if (labelCanvas && labelTex) labelTex.needsUpdate = true }, [labelRev, labelCanvas, labelTex])
   useEffect(() => () => labelTex?.dispose(), [labelTex])
   useEffect(() => () => { bottleGeo.dispose(); liquidGeo.dispose(); labelGeo.dispose(); discGeo.dispose() }, [bottleGeo, liquidGeo, labelGeo, discGeo])
 
@@ -310,8 +395,24 @@ export default function BottleModel({
   }, [reveal])
   const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), [])
   const tmp = useMemo(() => new THREE.Vector3(), [])
+  const tmp2 = useMemo(() => new THREE.Vector3(), [])
+  const axis = useMemo(() => new THREE.Vector3(), [])
+  const wq = useMemo(() => new THREE.Quaternion(), [])
+  const iq = useMemo(() => new THREE.Quaternion(), [])
+  const outRef = useRef<THREE.Mesh>(null)
+  const outUni = useMemo(() => ({ uTime: { value: 0 }, uH: { value: 1 }, uColor: { value: new THREE.Color() }, uOpacity: { value: 0 } }), [])
+  const outGeo = useMemo(() => {
+    const geo = new THREE.CylinderGeometry(0.019, 0.034, 1, 24, 40, true)
+    geo.rotateX(Math.PI) // ensiz uc aşağıda; şeyderdəki solğunlaşma axının aşağı ucunda olur
+    geo.translate(0, -0.5, 0)
+    return geo
+  }, [])
+  useEffect(() => () => outGeo.dispose(), [outGeo])
   const lq = LIQUID[liquid]
-  useEffect(() => { streamUni.uColor.value.set(lq.color).convertSRGBToLinear() }, [lq.color, streamUni])
+  useEffect(() => {
+    streamUni.uColor.value.set(lq.color).convertSRGBToLinear()
+    outUni.uColor.value.set(lq.color).convertSRGBToLinear()
+  }, [lq.color, streamUni, outUni])
   const onLiquidCompile = useMemo(() => liquidCompile(liquid === 'vodka' || liquid === 'gin' ? 0.1 : 0.16), [liquid])
 
   useFrame((_, dt) => {
@@ -320,20 +421,50 @@ export default function BottleModel({
     const s = m.current
     // maye: kəsik müstəvisi dünya koordinatında
     const fillY = 0.06 + (top - 0.32) * Math.min(1, Math.max(0, s.fill))
-    tmp.set(0, fillY, 0)
-    g.localToWorld(tmp)
-    plane.constant = tmp.y
+    // maye səthi dünyada həmişə üfüqidir: butulka əyiləndə də kəsik müstəvisi butulkanın
+    // dünyadakı şaquli ölçüsünə görə hesablanır (dik vəziyyətdə əvvəlki ilə eynidir)
+    g.updateWorldMatrix(true, false)
+    tmp.set(0, 0.06, 0); g.localToWorld(tmp); const yb = tmp.y
+    tmp.set(0, top, 0); g.localToWorld(tmp); const ym = tmp.y
+    g.getWorldQuaternion(wq)
+    axis.set(0, 1, 0).applyQuaternion(wq)
+    const upright = axis.y
+    if (upright > 0.995) {
+      tmp.set(0, fillY, 0)
+      g.localToWorld(tmp)
+      plane.constant = tmp.y
+    } else {
+      const sc = tmp.set(1, 0, 0).applyQuaternion(wq).length() * g.getWorldScale(tmp2).x
+      const rW = profile[BODY].r * sc * Math.sqrt(Math.max(0, 1 - upright * upright))
+      const lo = Math.min(yb, ym) - rW
+      const hi = Math.max(yb, ym) + rW
+      const q = (fillY - 0.06) / (top - 0.06)
+      plane.constant = lo + q * (hi - lo)
+    }
+    if (discRef.current && hasRs && Math.abs(lastDiscY.current - fillY) > 1e-4) {
+      lastDiscY.current = fillY
+      const rsr = radiusAt(profile, fillY).rs
+      const pa = discGeo.attributes.position as THREE.BufferAttribute
+      for (let i = 0; i < pa.count; i++) {
+        const x = discBase[i * 3], z = discBase[i * 3 + 2]
+        const k = rsr ? rsAt(rsr, Math.atan2(z, x)) : 1
+        pa.setXYZ(i, x * k, discBase[i * 3 + 1], z * k)
+      }
+      pa.needsUpdate = true
+    }
     if (discRef.current) {
       const r0 = radiusAt(profile, fillY).r - WALL
       discRef.current.position.y = fillY
       discRef.current.scale.setScalar(Math.max(0.001, r0))
-      discRef.current.visible = s.fill > 0.01 && lq.opacity > 0
+      // əyilmiş butulkada lokal disk üfüqi olmur — gizlədilir
+      discRef.current.visible = s.fill > 0.01 && lq.opacity > 0 && upright > 0.97
     }
     if (liquidMat.current) liquidMat.current.visible = s.fill > 0.01 && lq.opacity > 0
     if (capRef.current) {
       // qapaq burularaq oturur
       capRef.current.position.y = s.cap * 1.1
-      capRef.current.rotation.y = s.cap * 7
+      // tıxac düz basılır (yüngül fırlanma), qapaq isə burulur
+      capRef.current.rotation.y = s.cap * (isStopper ? 1.2 : 7)
       capRef.current.visible = s.cap < 0.98
     }
     if (labelMat.current && labelMesh.current) {
@@ -401,6 +532,23 @@ export default function BottleModel({
         bm.instanceMatrix.needsUpdate = true
       }
     }
+    // ağızdan tökülən axın: həmişə dünyada şaquli aşağı
+    if (outRef.current) {
+      const o = s.out ?? 0
+      const on = o > 0.01 && lq.opacity > 0 && s.fill > 0.005
+      outRef.current.visible = on
+      if (on) {
+        outRef.current.position.set(0, top + 0.01, 0)
+        iq.copy(wq).invert()
+        outRef.current.quaternion.copy(iq)
+        const len = 4.5
+        const ws = g.getWorldScale(tmp2).x || 1
+        outRef.current.scale.set((0.45 + 0.55 * o) / ws, len / ws, (0.45 + 0.55 * o) / ws)
+        outUni.uTime.value = performance.now() * 0.001
+        outUni.uH.value = len
+        outUni.uOpacity.value = Math.min(1, lq.opacity + 0.12) * Math.min(1, o * 1.6)
+      }
+    }
     if (waxRef.current) {
       waxRef.current.visible = s.wax > 0.01 && s.cap < 0.02
       waxRef.current.scale.set(1, Math.max(0.001, s.wax), 1)
@@ -409,7 +557,9 @@ export default function BottleModel({
   })
 
   const gl = GLASS[glass]
-  const cl = CLOSURE[capKind]
+  const cl = capKind === 'tstopper' ? { color: TSTOPPER.color, metal: 0, rough: TSTOPPER.rough } : CLOSURE[capKind]
+  // yarıq — tıxac rəngindən bir az tünd
+  const slotColor = capKind === 'tstopper' ? TSTOPPER.slot : new THREE.Color(cl.color).multiplyScalar(0.72).getStyle()
 
   return (
     <group ref={group} position={[0, center ? -top / 2 : 0, 0]}>
@@ -439,6 +589,12 @@ export default function BottleModel({
           envMapIntensity={1.3}
         />
       </mesh>
+
+      {puntGeo && (
+        <mesh geometry={puntGeo} renderOrder={5}>
+          <meshStandardMaterial color={new THREE.Color(gl.attenuation).multiplyScalar(0.06)} roughness={0.35} metalness={0} transparent opacity={0.85} side={THREE.FrontSide} depthTest={false} depthWrite={false} />
+        </mesh>
+      )}
 
       {/* maye */}
       {lq.opacity > 0 && (
@@ -485,6 +641,13 @@ export default function BottleModel({
         </mesh>
       )}
 
+      {/* əyiləndə ağızdan tökülən axın */}
+      {lq.opacity > 0 && (
+        <mesh ref={outRef} geometry={outGeo} visible={false} renderOrder={1} frustumCulled={false}>
+          <shaderMaterial uniforms={outUni} vertexShader={STREAM_VERT} fragmentShader={STREAM_FRAG} transparent depthWrite={false} />
+        </mesh>
+      )}
+
       {/* etiket */}
       {labelTex && (
         <mesh ref={labelMesh} geometry={labelGeo} renderOrder={3}>
@@ -496,8 +659,14 @@ export default function BottleModel({
       {capGeo && (
         <group ref={capRef}>
           <mesh geometry={capGeo} castShadow>
-            <meshPhysicalMaterial color={cl.color} metalness={cl.metal} roughness={cl.rough} clearcoat={cl.metal > 0.5 ? 0.6 : 0.2} />
+            <meshPhysicalMaterial color={cl.color} metalness={cl.metal} roughness={cl.rough} clearcoat={isStopper ? 0 : cl.metal > 0.5 ? 0.6 : 0.2} />
           </mesh>
+          {slots && [0, Math.PI].map((a) => (
+            <mesh key={a} position={[Math.cos(a) * slots.r * 0.93, slots.y, Math.sin(a) * slots.r * 0.93]} rotation={[0, -a, 0]} scale={[0.35, 1, 1]}>
+              <capsuleGeometry args={[slots.w, slots.len, 4, 12]} />
+              <meshStandardMaterial color={slotColor} roughness={0.85} />
+            </mesh>
+          ))}
         </group>
       )}
       {waxGeo && wax && (

@@ -12,7 +12,7 @@ function se(theta: number, n: number) {
 }
 
 /** bucaq əmsalının dövri xətti interpolyasiyası */
-function rsAt(rs: Float32Array, th: number) {
+export function rsAt(rs: Float32Array, th: number) {
   const n = rs.length
   const x = ((th / (Math.PI * 2)) * n % n + n) % n
   const i = Math.floor(x)

@@ -12,7 +12,7 @@ const contact = {
 
 export const en: Dictionary = {
   lang: { label: 'Language', name: 'English' },
-  meta: { site: 'Premium Glass Packaging Solutions', intro: 'Premium glass packaging', statsAria: 'In numbers', heroModel: '3D glass bottle — HILL 0.7 L', heroNote: ['Real dimensions. Real material.', 'Any configuration.'], countries: '50+ countries', rank: 'place' },
+  meta: { site: 'Premium Glass Packaging Solutions', intro: 'Premium glass packaging', statsAria: 'In numbers', heroModel: '3D glass bottle — CUB 0.7 L', heroNote: ['Real dimensions. Real material.', 'Any configuration.'], countries: '50+ countries', rank: 'place' },
   nav: [
     { to: '/', label: 'Home' },
     {
@@ -47,17 +47,18 @@ export const en: Dictionary = {
     ctaCatalog: 'Browse catalogue',
     ctaStudio: 'Open 3D Studio',
     scroll: 'Scroll',
-    model: 'HILL · 0.7 L',
+    model: 'CUB · 0.7 L',
     steps: [
       { k: '01', t: 'Shape', d: 'A 3D bottle modelled with real dimensions.' },
       { k: '02', t: 'Filling', d: 'How the clarity and colour of the glass look with liquid.' },
-      { k: '03', t: 'Closure', d: 'Camus stopper, screw cap or «Guala».' },
-      { k: '04', t: 'Brand', d: 'A finished product with label and wax seal.' },
+      { k: '03', t: 'Closure', d: '«Camus» T-stopper (moulded, one-piece).' },
+      { k: '04', t: 'Brand', d: 'A finished, labelled product.' },
+      { k: '05', t: 'Uncork', d: 'The stopper comes out and the wine drains.' },
     ],
     specs: [
-      { label: 'Height', value: '323', unit: 'mm' },
-      { label: 'Diameter', value: '72', unit: 'mm' },
-      { label: 'Weight', value: '750', unit: 'g' },
+      { label: 'Height', value: '221', unit: 'mm' },
+      { label: 'Diameter', value: '76', unit: 'mm' },
+      { label: 'Weight', value: '575', unit: 'g' },
       { label: 'Volume', value: '0.7', unit: 'L' },
     ],
   },
@@ -96,6 +97,17 @@ export const en: Dictionary = {
     label: 'Label',
     brand: 'Brand name',
     brandPlaceholder: 'Your brand name',
+    labelSize: 'Label size',
+    sizeLong: 'Tall',
+    sizeShort: 'Short',
+    custom: 'My design',
+    paint: {
+      pen: 'Brush', eraser: 'Eraser', text: 'Text', image: 'Add image', color: 'Pick colour', size: 'Thickness',
+      textHint: 'Type your text, then click on the label where you want to place it',
+      textPlaceholder: 'e.g. your brand name',
+      fill: 'Fill background', undo: 'Undo', clear: 'Clear', save: 'Save', download: 'Download PNG',
+      saved: 'Design saved — it will open here next time', saveError: 'Could not save the design', summary: 'Custom design',
+    },
     sub: 'premium vodka · 40%',
     wax: 'Wax seal',
     noWax: 'None',
@@ -234,7 +246,7 @@ export const en: Dictionary = {
         { slug: 'butulkalar', t: 'Bottles & jars', d: 'Premium, standard and classic series for vodka, cognac, wine, champagne and more.' },
         { slug: 'qapaqlar', t: 'Caps & stoppers', d: 'Camus T-stoppers, «Guala» pourer caps, screw caps and capsules.' },
         { slug: 'etiketler', t: 'Labels', d: 'Labels for vodka, wine and sparkling wine made with modern printing technology.' },
-        { slug: 'mohur-mumu', t: 'Sealing wax', d: '71 colours that turn a bottle into a work of art, pearl series included.' },
+        { slug: 'vosk', t: 'Sealing wax', d: '71 colours that turn a bottle into a work of art, pearl series included.' },
       ],
     },
     teaser: {

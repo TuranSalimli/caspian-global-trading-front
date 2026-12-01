@@ -46,3 +46,24 @@
 }
 
 .cg-soon { font-family: var(--f-display); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); border: 1px dashed rgba(123, 196, 241, .4); border-radius: 999px; padding: 10px 22px; background: rgba(123, 196, 241, .06); }
+
+/* etiket plitəsi: 3 etiket nümunəsi (yelpik) */
+.cg-labels { position: relative; display: flex; justify-content: center; align-items: center; height: 150px; width: 100%; }
+.cg-lb {
+  position: absolute; width: 86px; height: 112px; border-radius: 6px; border: 1.5px solid; padding: 10px 8px; display: grid; justify-items: center; align-content: center; gap: 7px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .4); transition: transform .8s var(--ease-out);
+}
+.cg-lb i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid; }
+.cg-lb b { font-family: var(--f-display); font-weight: 600; font-size: 11px; letter-spacing: .08em; }
+.cg-lb em { width: 26px; height: 1.5px; }
+.cg-lb small { font-size: 7.5px; letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+.cg-lb.navy { transform: translateX(-62px) rotate(-12deg); }
+.cg-lb.ivory { transform: translateY(-6px); z-index: 1; }
+.cg-lb.noir { transform: translateX(62px) rotate(12deg); }
+.cg-tile:hover .cg-lb.navy { transform: translateX(-78px) rotate(-16deg); }
+.cg-tile:hover .cg-lb.ivory { transform: translateY(-14px) scale(1.05); }
+.cg-tile:hover .cg-lb.noir { transform: translateX(78px) rotate(16deg); }
+.cg-lb-tag {
+  position: absolute; bottom: -4px; z-index: 2; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--sky);
+  border: 1px solid rgba(123, 196, 241, .4); border-radius: 999px; padding: 6px 14px; background: var(--ink-900); white-space: nowrap;
+}

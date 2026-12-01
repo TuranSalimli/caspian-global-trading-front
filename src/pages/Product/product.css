@@ -78,3 +78,13 @@ button.pd-tr[aria-pressed="true"] { background: rgba(4, 103, 158, .08); box-shad
 .pd-colors span { margin-right: 4px; letter-spacing: .04em; }
 .pd-colors i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .2); }
 .pd-title-long { font-size: clamp(40px, 5vw, 72px) !important; }
+
+/* geri düyməsi */
+.pd-back {
+  display: inline-flex; align-items: center; gap: 8px; justify-self: start; width: fit-content; margin-bottom: 18px; padding: 9px 18px 9px 14px;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(123, 196, 241, .06); color: var(--foam); font-size: 14px;
+  transition: background .4s, border-color .4s, color .4s;
+}
+.pd-back svg { transform: rotate(180deg); color: var(--sky); transition: transform .5s var(--ease-out); }
+.pd-back:hover { background: rgba(123, 196, 241, .14); border-color: var(--sky); }
+.pd-back:hover svg { transform: rotate(180deg) translateX(4px); }
